@@ -1,0 +1,8 @@
+{
+  "deployment_mode": "sidecar",
+  "listen_host": "127.0.0.1",
+  "listen_port": 3001,
+  "admin_host": "127.0.0.1",
+  "admin_port": 3002,
+  "trusted_proxies": ["127.0.0.1", "::1", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"]
+}

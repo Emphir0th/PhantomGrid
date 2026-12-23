@@ -1,0 +1,23 @@
+[Unit]
+Description=MIGUAN standalone honeypot
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=miguan
+WorkingDirectory=/var/lib/miguan
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONPATH=/opt/miguan
+EnvironmentFile=-/etc/miguan/miguan.env
+ExecStart=/opt/miguan/.venv/bin/python -m miguan --config /opt/miguan/deploy/config.standalone.json
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

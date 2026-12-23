@@ -1,0 +1,9 @@
+{
+  "deployment_mode": "standalone",
+  "honeypot_persona": "enterprise_portal",
+  "listen_host": "0.0.0.0",
+  "listen_port": 8080,
+  "admin_host": "127.0.0.1",
+  "admin_port": 3002,
+  "trusted_proxies": []
+}

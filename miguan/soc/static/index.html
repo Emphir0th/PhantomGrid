@@ -1,0 +1,4142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhantomGrid · 幻影矩阵 — Anti-AI Deception &amp; SOC Command Console</title>
+  <style>
+    :root {
+      --bg-root: #070b13;
+      --bg-card: #0c1322;
+      --bg-card-alt: #0f182b;
+      --bg-inset: #080d18;
+      --bg-hover: rgba(56, 189, 248, 0.06);
+      --border: rgba(91, 155, 213, 0.16);
+      --border-subtle: rgba(148, 163, 184, 0.10);
+      --border-strong: rgba(56, 189, 248, 0.30);
+
+      --text-main: #e6edf7;
+      --text-secondary: #9fb0c9;
+      --text-muted: #7083a1;
+
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.13);
+      --emerald: #2ea885;
+      --emerald-soft: rgba(46, 168, 133, 0.14);
+      --emerald-border: rgba(46, 168, 133, 0.36);
+      --emerald-text: #9edec9;
+
+      /* Refined 4-tier severity & fluorescent canary tokens */
+      --sev-critical: #dc6b7c;
+      --sev-critical-soft: rgba(220, 107, 124, 0.14);
+      --sev-critical-border: rgba(220, 107, 124, 0.36);
+      --sev-critical-text: #f3b6c0;
+
+      --sev-high: #df8d4c;
+      --sev-high-soft: rgba(223, 141, 76, 0.14);
+      --sev-high-border: rgba(223, 141, 76, 0.36);
+      --sev-high-text: #f5c89e;
+
+      --sev-medium: #cbb254;
+      --sev-medium-soft: rgba(203, 178, 84, 0.14);
+      --sev-medium-border: rgba(203, 178, 84, 0.36);
+      --sev-medium-text: #eadc9a;
+
+      --sev-low: #5b9bd5;
+      --sev-low-soft: rgba(91, 155, 213, 0.14);
+      --sev-low-border: rgba(91, 155, 213, 0.36);
+      --sev-low-text: #a8d0f5;
+
+      --canary: #a78bfa;
+      --canary-soft: rgba(167, 139, 250, 0.15);
+      --canary-border: rgba(167, 139, 250, 0.38);
+      --canary-text: #dcd0ff;
+
+      --teal: #4fb3bf;
+      --teal-soft: rgba(79, 179, 191, 0.14);
+      --teal-border: rgba(79, 179, 191, 0.36);
+      --teal-text: #a8e0e8;
+
+      --amber: var(--sev-medium);
+      --amber-soft: var(--sev-medium-soft);
+      --orange: var(--sev-high);
+      --orange-soft: var(--sev-high-soft);
+      --crimson: var(--sev-critical);
+      --crimson-soft: var(--sev-critical-soft);
+      --indigo: #7c93d6;
+      --indigo-soft: rgba(124, 147, 214, 0.14);
+
+      --font-sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --radius-lg: 14px;
+      --radius-md: 11px;
+      --radius-sm: 7px;
+      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg-root);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      position: relative;
+      background-image:
+        radial-gradient(ellipse 75% 48% at 14% -8%, rgba(56, 189, 248, 0.11), transparent 62%),
+        radial-gradient(ellipse 58% 42% at 88% 2%, rgba(167, 139, 250, 0.065), transparent 58%),
+        radial-gradient(ellipse 50% 40% at 50% 108%, rgba(46, 168, 133, 0.055), transparent 65%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse 90% 80% at 50% 20%, #000 30%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 20%, #000 30%, transparent 100%);
+    }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: rgba(6, 10, 18, 0.6); }
+    ::-webkit-scrollbar-thumb { background: rgba(111, 130, 160, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.45); }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 16px 20px 36px;
+    }
+
+    /* === Command Header === */
+    .command-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px 18px;
+      padding: 14px 18px;
+      background: linear-gradient(180deg, rgba(13, 21, 38, 0.96), rgba(10, 16, 29, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 240px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(167, 139, 250, 0.15));
+      border: 1px solid rgba(167, 139, 250, 0.30);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 22px rgba(167, 139, 250, 0.14);
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: 0.45px;
+      background: linear-gradient(90deg, #f1f5f9 0%, #bae6fd 58%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .brand-version {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 4px;
+      color: var(--canary-text);
+      background: var(--canary-soft);
+      border: 1px solid var(--canary-border);
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      letter-spacing: 0.2px;
+    }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: rgba(8, 13, 24, 0.85);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .meta-pill .pill-k {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .meta-pill.engine-armed {
+      color: var(--emerald-text);
+      border-color: var(--emerald-border);
+      background: var(--emerald-soft);
+    }
+
+    .meta-pill.engine-bypassed {
+      color: var(--sev-critical-text);
+      border-color: var(--sev-critical-border);
+      background: var(--sev-critical-soft);
+    }
+
+    .meta-pill.mode-pill {
+      color: #bae6fd;
+      border-color: rgba(56, 189, 248, 0.30);
+      background: rgba(56, 189, 248, 0.10);
+    }
+
+    .meta-pill.persona-pill {
+      color: var(--teal-text);
+      border-color: var(--teal-border);
+      background: var(--teal-soft);
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      animation: livePulse 2s ease-in-out infinite;
+    }
+
+    .pulse-dot.red {
+      background: var(--crimson);
+      box-shadow: 0 0 10px var(--crimson);
+    }
+
+    .pulse-dot.cyan {
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 8px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+    }
+
+    .lang-btn {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-btn:hover { color: var(--text-main); }
+
+    .lang-btn.active {
+      color: #060a12;
+      background: var(--cyan);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+
+    .icon-btn {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-inset);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .icon-btn.spinning svg { animation: spin 0.75s linear infinite; }
+
+    .bypass-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding-left: 6px;
+      border-left: 1px solid var(--border-subtle);
+    }
+
+    .reason-input {
+      height: 32px;
+      width: 158px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-inset);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .reason-input:focus { border-color: var(--cyan); }
+    .reason-input::placeholder { color: var(--text-muted); }
+
+    .sink-trigger-btn {
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      padding: 0 11px;
+      white-space: nowrap;
+    }
+
+    .sink-btn-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex: 0 0 7px;
+      background: var(--sev-low);
+      box-shadow: 0 0 6px rgba(91, 155, 213, 0.55);
+    }
+    .sink-btn-dot.active {
+      background: var(--emerald);
+      box-shadow: 0 0 7px rgba(46, 168, 133, 0.65);
+    }
+    .sink-btn-dot.err {
+      background: var(--sev-critical);
+      box-shadow: 0 0 7px rgba(220, 107, 124, 0.65);
+    }
+
+    .btn-bypass {
+      cursor: pointer;
+      height: 32px;
+      padding: 0 13px;
+      border-radius: 8px;
+      border: 1px solid rgba(220, 107, 124, 0.48);
+      background: linear-gradient(180deg, #b44958 0%, #8e3543 100%);
+      color: #f8e8eb;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.35px;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(142, 53, 67, 0.28);
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-bypass:hover { filter: brightness(1.08); }
+    .btn-bypass:active { transform: scale(0.97); }
+    .btn-bypass:disabled { opacity: 0.6; cursor: wait; }
+
+    .btn-bypass.restore {
+      border-color: rgba(46, 168, 133, 0.52);
+      background: linear-gradient(180deg, #2b8f72 0%, #206d57 100%);
+      color: #e6f7f2;
+      box-shadow: 0 4px 14px rgba(32, 109, 87, 0.28);
+    }
+
+    /* === Alert / Connection Banner === */
+    .alert-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 14px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      border: 1px solid var(--sev-critical-border);
+      background: var(--sev-critical-soft);
+      color: var(--sev-critical-text);
+    }
+
+    .alert-banner.show { display: flex; }
+    .alert-banner.info {
+      border-color: var(--sev-low-border);
+      background: var(--sev-low-soft);
+      color: var(--sev-low-text);
+    }
+
+    .alert-banner.bypass-warn {
+      border-color: var(--sev-medium-border);
+      background: var(--sev-medium-soft);
+      color: var(--sev-medium-text);
+    }
+
+    /* === Navigation Tabs === */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 5px;
+      background: rgba(10, 16, 29, 0.9);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 15px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .tab-btn.active {
+      color: #f0f9ff;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.18), rgba(56, 189, 248, 0.09));
+      border-color: rgba(56, 189, 248, 0.34);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tab-btn.active .tab-count {
+      background: rgba(56, 189, 248, 0.22);
+      color: #bae6fd;
+    }
+
+    .tab-count.alert {
+      background: var(--sev-critical-soft);
+      color: var(--sev-critical-text);
+      border: 1px solid var(--sev-critical-border);
+    }
+
+    .tab-count.canary-alert {
+      background: var(--canary-soft);
+      color: var(--canary-text);
+      border: 1px solid var(--canary-border);
+    }
+
+    .sync-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-right: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.18s ease-out; }
+
+    @keyframes fadeIn {
+      from { opacity: 0.4; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* === KPI Grid === */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 1380px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 480px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+      padding: 14px 15px 13px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, rgba(13, 21, 38, 0.96), rgba(10, 16, 29, 0.96));
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--accent, var(--cyan));
+      opacity: 0.85;
+    }
+
+    .kpi-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .kpi-card.hot {
+      border-color: var(--sev-critical-border);
+      box-shadow: 0 10px 26px rgba(220, 107, 124, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .kpi-card.hot-canary {
+      border-color: var(--canary-border);
+      box-shadow: 0 10px 26px rgba(167, 139, 250, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.25;
+    }
+
+    .kpi-icon {
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      color: var(--accent, var(--cyan));
+      background: var(--accent-soft, var(--cyan-soft));
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #f8fafc;
+      line-height: 1.15;
+    }
+
+    .kpi-sub {
+      margin-top: 7px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-sub strong { color: var(--text-secondary); font-weight: 600; }
+
+    /* === Generic Panel === */
+    .panel {
+      background: linear-gradient(180deg, rgba(13, 21, 38, 0.96), rgba(10, 16, 29, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding: 12px 16px;
+      background: rgba(15, 24, 43, 0.72);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .panel-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #f1f5f9;
+      letter-spacing: 0.2px;
+    }
+
+    .panel-meta {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .panel-body {
+      padding: 14px 16px;
+      flex: 1;
+    }
+
+    /* === Overview Grid Rows === */
+    .charts-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .intel-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.48fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .intel-left-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (max-width: 1140px) {
+      .charts-row, .intel-row { grid-template-columns: 1fr; }
+    }
+
+    /* === Trend Chart === */
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+    }
+
+    .legend-line {
+      width: 12px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--cyan);
+    }
+
+    .svg-chart-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 235px;
+    }
+
+    .svg-chart-wrap svg {
+      display: block;
+      width: 100%;
+      height: 235px;
+      overflow: visible;
+    }
+
+    .chart-tooltip {
+      position: fixed;
+      z-index: 900;
+      pointer-events: none;
+      display: none;
+      min-width: 164px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: rgba(6, 10, 18, 0.96);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-main);
+    }
+
+    .chart-tooltip.show { display: block; }
+    .tt-head {
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 5px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .tt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 2px 0;
+    }
+
+    /* === Stage Funnel + Severity Donut === */
+    .stage-split {
+      display: grid;
+      grid-template-columns: 158px minmax(0, 1fr);
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    @media (max-width: 540px) {
+      .stage-split { grid-template-columns: 1fr; justify-items: center; }
+    }
+
+    .donut-wrap {
+      position: relative;
+      width: 152px;
+      height: 152px;
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .donut-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 24px;
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.05;
+    }
+
+    .donut-lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .sev-breakdown-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .sev-row {
+      display: grid;
+      grid-template-columns: 82px minmax(0, 1fr) 54px;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .bar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .funnel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .funnel-row {
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: minmax(112px, 145px) minmax(0, 1fr) 44px;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 6px;
+      margin: 0 -6px;
+      border-radius: 6px;
+      transition: background 0.14s ease;
+    }
+
+    .funnel-row:hover { background: var(--bg-hover); }
+
+    .funnel-name {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .funnel-dot {
+      width: 7px;
+      height: 7px;
+      flex: 0 0 7px;
+      border-radius: 50%;
+    }
+
+    .funnel-count {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* === Ranked Lists (Attack Sources & Targets) === */
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .rank-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: rgba(8, 13, 24, 0.72);
+      border: 1px solid var(--border-subtle);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .rank-item.clickable { cursor: pointer; }
+    .rank-item.clickable:hover {
+      border-color: var(--border-strong);
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .rank-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rank-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .rank-idx {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      width: 22px;
+      height: 20px;
+      border-radius: 5px;
+      display: grid;
+      place-items: center;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-secondary);
+      flex: 0 0 22px;
+    }
+
+    .rank-idx.top1 { background: var(--sev-critical-soft); color: var(--sev-critical-text); border: 1px solid var(--sev-critical-border); }
+    .rank-idx.top2 { background: var(--sev-high-soft); color: var(--sev-high-text); border: 1px solid var(--sev-high-border); }
+    .rank-idx.top3 { background: var(--sev-medium-soft); color: var(--sev-medium-text); border: 1px solid var(--sev-medium-border); }
+
+    .rank-ip {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f1f5f9;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .rank-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .rank-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .canary-flag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      color: var(--canary-text);
+      background: var(--canary-soft);
+      border: 1px solid var(--canary-border);
+    }
+
+    .target-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 52px;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.07);
+    }
+
+    .target-row:last-child { border-bottom: none; }
+
+    .target-path {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-bottom: 4px;
+    }
+
+    .target-hits {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cyan);
+      text-align: right;
+    }
+
+    /* === Badges / Pills === */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .sev-CRITICAL { color: var(--sev-critical-text); background: var(--sev-critical-soft); border-color: var(--sev-critical-border); }
+    .sev-HIGH     { color: var(--sev-high-text);     background: var(--sev-high-soft);     border-color: var(--sev-high-border); }
+    .sev-MEDIUM   { color: var(--sev-medium-text);   background: var(--sev-medium-soft);   border-color: var(--sev-medium-border); }
+    .sev-LOW      { color: var(--sev-low-text);      background: var(--sev-low-soft);      border-color: var(--sev-low-border); }
+
+    .tier-CONFIRMED_AGENT { color: var(--sev-critical-text); background: var(--sev-critical-soft); border-color: var(--sev-critical-border); }
+    .tier-SUSPICIOUS      { color: var(--sev-medium-text);   background: var(--sev-medium-soft);   border-color: var(--sev-medium-border); }
+    .tier-NORMAL          { color: var(--emerald-text);      background: var(--emerald-soft);      border-color: var(--emerald-border); }
+
+    .stage-pill {
+      color: #cbd5e1;
+      background: rgba(148, 163, 184, 0.12);
+      border-color: rgba(148, 163, 184, 0.26);
+    }
+    .stage-CANARY_REUSED  { color: var(--canary-text);       background: var(--canary-soft);       border-color: var(--canary-border); }
+    .stage-TARPIT_ENGAGED { color: var(--sev-high-text);     background: var(--sev-high-soft);     border-color: var(--sev-high-border); }
+    .stage-TRAP_HIT       { color: var(--sev-medium-text);   background: var(--sev-medium-soft);   border-color: var(--sev-medium-border); }
+    .stage-GRAPH_POISONED { color: var(--teal-text);         background: var(--teal-soft);         border-color: var(--teal-border); }
+    .stage-RECON_DETECTED { color: var(--sev-low-text);      background: var(--sev-low-soft);      border-color: var(--sev-low-border); }
+    .stage-BYPASS_TOGGLED { color: #d8c8f5;                  background: rgba(156, 128, 212, 0.14); border-color: rgba(156, 128, 212, 0.36); }
+
+    .mitre-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: #b4c4ea;
+      background: rgba(124, 147, 214, 0.13);
+      border: 1px solid rgba(124, 147, 214, 0.30);
+    }
+
+    .sig-chip {
+      display: inline-block;
+      margin: 1px 3px 1px 0;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--sev-low-text);
+      background: var(--sev-low-soft);
+      border: 1px solid var(--sev-low-border);
+    }
+    .sig-chip.sig-hot {
+      color: var(--canary-text);
+      background: var(--canary-soft);
+      border-color: var(--canary-border);
+    }
+    .sig-chip.sig-warn {
+      color: var(--sev-medium-text);
+      background: var(--sev-medium-soft);
+      border-color: var(--sev-medium-border);
+    }
+
+    /* === Filter Bars === */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(8, 13, 24, 0.65);
+    }
+
+    .chip-btn {
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(12, 19, 34, 0.8);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      transition: all 0.14s ease;
+    }
+
+    .chip-btn:hover { color: var(--text-main); border-color: var(--border-strong); }
+    .chip-btn.active {
+      color: #060a12;
+      background: var(--cyan);
+      border-color: var(--cyan);
+    }
+    .chip-btn.active.sev-chip-CRITICAL { background: var(--sev-critical); border-color: var(--sev-critical); color: #160a0d; }
+    .chip-btn.active.sev-chip-HIGH     { background: var(--sev-high);     border-color: var(--sev-high);     color: #160d07; }
+    .chip-btn.active.sev-chip-MEDIUM   { background: var(--sev-medium);   border-color: var(--sev-medium);   color: #151106; }
+    .chip-btn.active.sev-chip-LOW      { background: var(--sev-low);      border-color: var(--sev-low);      color: #07121d; }
+    .chip-btn.active.canary-chip       { background: var(--canary);       border-color: var(--canary);       color: #120b24; }
+
+    .filter-input, .filter-select {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-inset);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      outline: none;
+    }
+    .filter-input:focus, .filter-select:focus { border-color: var(--cyan); }
+    .filter-input.grow { flex: 1 1 200px; max-width: 340px; }
+
+    .link-btn {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 6px;
+      border-radius: 5px;
+    }
+    .link-btn:hover { background: var(--cyan-soft); }
+
+    /* === Live Feed === */
+    .feed-list {
+      max-height: 540px;
+      overflow-y: auto;
+    }
+
+    .feed-item {
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: start;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      transition: background 0.13s ease;
+    }
+
+    .feed-item:hover { background: var(--bg-hover); }
+    .feed-item:last-child { border-bottom: none; }
+
+    .feed-time {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+
+    .feed-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .feed-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .feed-line {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .feed-line .method { color: var(--cyan); font-weight: 700; margin-right: 4px; }
+    .feed-line .sep { color: var(--text-muted); margin: 0 5px; }
+    .feed-line .ip { color: #e2e8f0; }
+
+    .feed-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .cm-chip {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: var(--text-secondary);
+      background: rgba(148, 163, 184, 0.10);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      white-space: nowrap;
+    }
+
+    /* === Tables === */
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 540px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.2px;
+    }
+
+    th, td {
+      padding: 10px 13px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      vertical-align: middle;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #0d1526;
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.55px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody tr { transition: background 0.12s ease; }
+    tbody tr:hover td { background: var(--bg-hover); }
+    tbody tr.row-hot td { background: rgba(220, 107, 124, 0.06); }
+    tbody tr.row-hot:hover td { background: rgba(220, 107, 124, 0.10); }
+    tbody tr.row-canary td { background: rgba(167, 139, 250, 0.065); }
+    tbody tr.row-canary:hover td { background: rgba(167, 139, 250, 0.115); }
+
+    .score-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 132px;
+    }
+
+    .score-bar {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      overflow: hidden;
+      min-width: 54px;
+    }
+
+    .score-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .score-sub {
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 10.5px;
+    }
+
+    .reuse-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      background: rgba(148, 163, 184, 0.10);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .reuse-badge.hit {
+      color: #f3efff;
+      background: rgba(167, 139, 250, 0.24);
+      border-color: var(--canary-border);
+      box-shadow: 0 0 10px rgba(167, 139, 250, 0.22);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    /* === Tab 3 Achievement Grid === */
+    .achieve-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 1040px) {
+      .achieve-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .achieve-grid { grid-template-columns: 1fr; }
+    }
+
+    .achieve-card {
+      padding: 15px 16px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, rgba(13, 21, 38, 0.96), rgba(10, 16, 29, 0.96));
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+    }
+
+    .achieve-icon {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: var(--accent, var(--cyan));
+      background: var(--accent-soft, var(--cyan-soft));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .achieve-body { min-width: 0; flex: 1; }
+    .achieve-label { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+    .achieve-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 24px;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-top: 3px;
+    }
+    .achieve-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .sink-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 7px;
+    }
+
+    .sink-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(148, 163, 184, 0.08);
+      color: var(--text-muted);
+    }
+    .sink-tag.ok { color: var(--emerald-text); border-color: var(--emerald-border); background: var(--emerald-soft); }
+    .sink-tag.err { color: var(--sev-critical-text); border-color: var(--sev-critical-border); background: var(--sev-critical-soft); }
+
+    /* === SOC Channel Bar & Sinks Drawer === */
+    .soc-channel-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      padding: 11px 16px;
+      margin-bottom: 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, rgba(13, 21, 38, 0.96), rgba(10, 16, 29, 0.96));
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+    }
+
+    .soc-channel-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      min-width: 0;
+    }
+
+    .soc-channel-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f1f5f9;
+      white-space: nowrap;
+    }
+
+    .soc-channel-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .sink-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      white-space: nowrap;
+    }
+
+    .sink-pill .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .sink-pill.active {
+      color: var(--emerald-text);
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+    }
+    .sink-pill.active .dot { background: var(--emerald); }
+
+    .sink-pill.err {
+      color: var(--sev-critical-text);
+      background: var(--sev-critical-soft);
+      border-color: var(--sev-critical-border);
+    }
+    .sink-pill.err .dot { background: var(--sev-critical); }
+
+    .sink-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .sink-card {
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 24, 43, 0.78);
+      border: 1px solid var(--border);
+    }
+
+    .sink-card.active { border-color: var(--emerald-border); }
+    .sink-card.err { border-color: var(--sev-critical-border); }
+
+    .sink-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .sink-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .sink-card-target {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      word-break: break-all;
+    }
+
+    .sink-card-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sink-metric-chip {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      color: var(--text-secondary);
+      background: rgba(8, 13, 24, 0.78);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .sink-guide-note {
+      margin: 0 0 10px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* === Event Inspector Modal / Drawer === */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: flex-end;
+      background: rgba(3, 6, 12, 0.72);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.16s ease; }
+
+    .drawer {
+      width: min(620px, 100vw);
+      height: 100%;
+      background: #0a101d;
+      border-left: 1px solid var(--border-strong);
+      box-shadow: -16px 0 48px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      background: #0e1628;
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .drawer-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 520px) {
+      .kv-grid { grid-template-columns: 1fr; }
+    }
+
+    .kv-cell {
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: rgba(15, 24, 43, 0.75);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .kv-k {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      margin-bottom: 3px;
+    }
+
+    .kv-v {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #f1f5f9;
+      word-break: break-all;
+    }
+
+    .json-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+
+    .json-pre {
+      margin: 0;
+      padding: 13px 14px;
+      border-radius: 9px;
+      background: #050810;
+      border: 1px solid var(--border);
+      color: #bae6fd;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* === Toast === */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 1200;
+      padding: 10px 15px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: rgba(10, 16, 29, 0.96);
+      color: #f1f5f9;
+      font-size: 12.5px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.err { border-color: var(--sev-critical-border); color: var(--sev-critical-text); }
+
+    .foot-note {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pulse-dot, .icon-btn.spinning svg, .tab-panel.active, .modal-backdrop.open {
+        animation: none !important;
+      }
+      .bar-fill, .kpi-card { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Top Command Header -->
+    <header class="command-bar">
+      <div class="brand-cluster">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+            <path d="M16 2.5L27 7.2V15.4C27 22.1 22.4 27.3 16 29.5C9.6 27.3 5 22.1 5 15.4V7.2L16 2.5Z"
+                  stroke="#38bdf8" stroke-width="1.7" fill="rgba(56,189,248,0.10)" />
+            <polygon points="16,9.2 21.2,12.2 21.2,18.2 16,21.2 10.8,18.2 10.8,12.2"
+                     stroke="#a78bfa" stroke-width="1.4" fill="rgba(167,139,250,0.18)" />
+            <circle cx="16" cy="15.2" r="2.2" fill="#dcd0ff" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title" id="brandTitle">PhantomGrid · 幻影矩阵</h1>
+            <span class="brand-version">v0.2 · MIGUAN</span>
+          </div>
+          <div class="brand-sub" id="brandSub">反 AI 渗透主动欺骗与安全战情中心</div>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <span class="meta-pill engine-armed" id="enginePill">
+          <span class="pulse-dot" id="engineDot"></span>
+          <span id="engineStateText">ARMED</span>
+        </span>
+        <span class="meta-pill mode-pill" id="modePill">
+          <span class="pill-k" id="modeLabel">MODE</span>
+          <span id="modeValue">--</span>
+        </span>
+        <span class="meta-pill persona-pill" id="personaPill">
+          <span class="pill-k" id="personaLabel">PERSONA</span>
+          <span id="personaValue">--</span>
+        </span>
+        <span class="meta-pill" id="uptimePill">
+          <span class="pill-k" id="uptimeLabel">UP</span>
+          <span id="uptimeValue">00:00:00</span>
+        </span>
+      </div>
+
+      <div class="header-actions">
+        <div class="lang-toggle" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn" id="langZh" data-lang="zh">中文</button>
+          <button type="button" class="lang-btn" id="langEn" data-lang="en">EN</button>
+        </div>
+
+        <button type="button" class="icon-btn" id="refreshBtn" title="Refresh now">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+          <span id="refreshLabel">刷新</span>
+        </button>
+
+        <button type="button" class="icon-btn sink-trigger-btn" id="sinksBtn" aria-haspopup="dialog" aria-controls="sinksModal">
+          <span class="sink-btn-dot" id="sinksBtnDot"></span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+          </svg>
+          <span id="sinksBtnLabel">SOC / Syslog 接口</span>
+        </button>
+
+        <div class="bypass-group">
+          <input
+            id="bypassReason"
+            class="reason-input"
+            type="text"
+            value="soc-dashboard-operator"
+            placeholder="Bypass reason..."
+            aria-label="Bypass reason"
+          />
+          <button id="bypassBtn" class="btn-bypass" type="button">
+            EMERGENCY BYPASS: OFF
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dynamic Warning Banner (Bypass / Error) -->
+    <div id="alertBanner" class="alert-banner" role="status" aria-live="polite">
+      <span id="alertBannerText"></span>
+      <span id="alertBannerMeta" class="mono"></span>
+    </div>
+
+    <!-- 3-Tab Navigation -->
+    <nav class="tab-bar" aria-label="SOC Console Navigation">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" class="tab-btn active" id="tabBtnOverview" data-tab="overview" aria-selected="true" aria-controls="panelOverview">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12h4l3-8 4 16 3-8h4" />
+          </svg>
+          <span id="tabLabelOverview">威胁态势</span>
+          <span class="tab-count" id="tabCountOverview">0</span>
+        </button>
+        <button type="button" role="tab" class="tab-btn" id="tabBtnAttackers" data-tab="attackers" aria-selected="false" aria-controls="panelAttackers">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          <span id="tabLabelAttackers">攻击者画像</span>
+          <span class="tab-count" id="tabCountAttackers">0</span>
+        </button>
+        <button type="button" role="tab" class="tab-btn" id="tabBtnCountermeasures" data-tab="countermeasures" aria-selected="false" aria-controls="panelCountermeasures">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <span id="tabLabelCountermeasures">反制成果与金丝雀</span>
+          <span class="tab-count" id="tabCountCanaries">0</span>
+        </button>
+      </div>
+      <div class="sync-status">
+        <span class="pulse-dot cyan" id="syncDot"></span>
+        <span id="syncText">3s · --</span>
+      </div>
+    </nav>
+
+    <!-- =================== TAB 1: THREAT OVERVIEW =================== -->
+    <main id="panelOverview" class="tab-panel active" role="tabpanel" aria-labelledby="tabBtnOverview">
+      <!-- 6 Hero KPI Cards -->
+      <section class="kpi-grid" aria-label="Key Security Metrics">
+        <article class="kpi-card" style="--accent: #38bdf8; --accent-soft: rgba(56,189,248,0.13);">
+          <div class="kpi-top">
+            <span class="kpi-label" id="kpiLblEval">总评估请求</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="kpiEvalVal">0</div>
+          <div class="kpi-sub" id="kpiEvalSub">活跃会话 0</div>
+        </article>
+
+        <article class="kpi-card" id="kpiCardConfirmed" style="--accent: #dc6b7c; --accent-soft: rgba(220,107,124,0.14);">
+          <div class="kpi-top">
+            <span class="kpi-label" id="kpiLblConfirmed">确认 AI 攻击者</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 9v4" />
+                <path d="M12 17h.01" />
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="kpiConfirmedVal">0</div>
+          <div class="kpi-sub" id="kpiConfirmedSub">可疑会话 0</div>
+        </article>
+
+        <article class="kpi-card" style="--accent: #cbb254; --accent-soft: rgba(203,178,84,0.14);">
+          <div class="kpi-top">
+            <span class="kpi-label" id="kpiLblTraps">陷阱触发与投毒</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2" />
+                <circle cx="12" cy="12" r="2.5" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="kpiTrapsVal">0</div>
+          <div class="kpi-sub" id="kpiTrapsSub">陷阱 0 · JS投毒 0</div>
+        </article>
+
+        <article class="kpi-card" id="kpiCardCanary" style="--accent: #a78bfa; --accent-soft: rgba(167,139,250,0.15);">
+          <div class="kpi-top">
+            <span class="kpi-label" id="kpiLblCanary">金丝雀回流铁证</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="kpiCanaryVal">0 / 0</div>
+          <div class="kpi-sub" id="kpiCanarySub">已签发 0 枚</div>
+        </article>
+
+        <article class="kpi-card" style="--accent: #df8d4c; --accent-soft: rgba(223,141,76,0.14);">
+          <div class="kpi-top">
+            <span class="kpi-label" id="kpiLblTarpit">焦油坑累计拖延</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9" />
+                <polyline points="12 7 12 12 15.5 14" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="kpiTarpitVal">0.0s</div>
+          <div class="kpi-sub" id="kpiTarpitSub">已拖入 0 次</div>
+        </article>
+
+        <article class="kpi-card" style="--accent: #4fb3bf; --accent-soft: rgba(79,179,191,0.14);">
+          <div class="kpi-top">
+            <span class="kpi-label" id="kpiLblBloat">膨胀与算力耗损</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="4" y="4" width="16" height="16" rx="2" />
+                <rect x="9" y="9" width="6" height="6" />
+                <line x1="9" y1="1" x2="9" y2="4" />
+                <line x1="15" y1="1" x2="15" y2="4" />
+                <line x1="9" y1="20" x2="9" y2="23" />
+                <line x1="15" y1="20" x2="15" y2="23" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="kpiBloatVal">0.0 KB</div>
+          <div class="kpi-sub" id="kpiBloatSub">估算消耗 ~0 tokens</div>
+        </article>
+      </section>
+
+      <!-- Visual Charts Row -->
+      <section class="charts-row">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h2 class="panel-title" id="chartTrendTitle">实时威胁趋势 (近 12 分钟)</h2>
+              <span class="panel-meta" id="chartTrendMeta"></span>
+            </div>
+            <div class="chart-legend" id="trendLegend">
+              <span class="legend-item"><span class="legend-swatch" style="background:#dc6b7c"></span><span id="legCrit">严重</span></span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#df8d4c"></span><span id="legHigh">高危</span></span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#cbb254"></span><span id="legMed">中危</span></span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#5b9bd5"></span><span id="legLow">低危</span></span>
+              <span class="legend-item"><span class="legend-line"></span><span id="legTotal">总计</span></span>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="svg-chart-wrap" id="trendChartWrap"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h2 class="panel-title" id="chartStageTitle">反制漏斗与阶段分布</h2>
+            </div>
+            <span class="panel-meta" id="chartStageMeta">0 events</span>
+          </div>
+          <div class="panel-body">
+            <div class="stage-split">
+              <div class="donut-wrap" id="severityDonutWrap"></div>
+              <div class="sev-breakdown-list" id="severityBreakdown"></div>
+            </div>
+            <div class="funnel-list" id="stageFunnel"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dual Intelligence Row -->
+      <section class="intel-row">
+        <div class="intel-left-stack">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <h2 class="panel-title" id="sourcesTitle">攻击来源 TOP</h2>
+              </div>
+              <span class="panel-meta" id="sourcesMeta">0 IPs</span>
+            </div>
+            <div class="panel-body">
+              <div class="rank-list" id="sourcesList"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <h2 class="panel-title" id="targetsTitle">高频受攻击入口</h2>
+              </div>
+              <span class="panel-meta" id="targetsMeta">0 paths</span>
+            </div>
+            <div class="panel-body">
+              <div id="targetsList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h2 class="panel-title" id="feedTitle">实时威胁告警流</h2>
+            </div>
+            <span class="panel-meta" id="feedMeta">0 events</span>
+          </div>
+          <div class="filter-bar">
+            <div id="feedSevFilters" style="display:flex;flex-wrap:wrap;gap:5px;">
+              <button type="button" class="chip-btn active" data-sev="ALL" id="fSevAll">全部</button>
+              <button type="button" class="chip-btn sev-chip-CRITICAL" data-sev="CRITICAL" id="fSevCrit">严重</button>
+              <button type="button" class="chip-btn sev-chip-HIGH" data-sev="HIGH" id="fSevHigh">高危</button>
+              <button type="button" class="chip-btn sev-chip-MEDIUM" data-sev="MEDIUM" id="fSevMed">中危</button>
+              <button type="button" class="chip-btn sev-chip-LOW" data-sev="LOW" id="fSevLow">低危</button>
+            </div>
+            <select id="feedStageFilter" class="filter-select" aria-label="Filter by stage"></select>
+            <button type="button" class="link-btn" id="feedResetBtn" style="display:none;">清除筛选</button>
+          </div>
+          <div class="feed-list" id="feedList"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =================== TAB 2: ATTACKERS & SESSIONS =================== -->
+    <section id="panelAttackers" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnAttackers">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h2 class="panel-title" id="sessPanelTitle">攻击者画像与活跃会话</h2>
+          </div>
+          <span class="panel-meta" id="sessPanelMeta">0 sessions</span>
+        </div>
+        <div class="filter-bar">
+          <input type="search" id="sessSearchInput" class="filter-input grow" placeholder="搜索 IP / 会话 ID / 信号..." aria-label="Search sessions" />
+          <div id="sessTierFilters" style="display:flex;flex-wrap:wrap;gap:5px;">
+            <button type="button" class="chip-btn active" data-tier="ALL" id="sTierAll">全部</button>
+            <button type="button" class="chip-btn sev-chip-CRITICAL" data-tier="CONFIRMED_AGENT" id="sTierConf">确认 AI</button>
+            <button type="button" class="chip-btn sev-chip-MEDIUM" data-tier="SUSPICIOUS" id="sTierSus">可疑</button>
+            <button type="button" class="chip-btn" data-tier="NORMAL" id="sTierNorm">正常</button>
+          </div>
+          <button type="button" class="link-btn" id="sessClearBtn" style="display:none;">重置</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th id="thSessIp">来源 IP</th>
+                <th id="thSessId">会话 ID</th>
+                <th id="thSessTier">威胁等级</th>
+                <th id="thSessScore">评分 (峰值 / 最近)</th>
+                <th id="thSessReqs">请求数</th>
+                <th id="thSessSigs">触发信号</th>
+                <th id="thSessLast">最后活跃</th>
+              </tr>
+            </thead>
+            <tbody id="sessionsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================== TAB 3: COUNTERMEASURES & CANARIES =================== -->
+    <section id="panelCountermeasures" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnCountermeasures">
+      <div class="soc-channel-bar" id="socChannelBar">
+        <div class="soc-channel-left">
+          <span class="soc-channel-title" id="socChannelTitle">SOC / Syslog 上报通道</span>
+          <div class="soc-channel-pills" id="socChannelPills"></div>
+        </div>
+        <button type="button" class="icon-btn sink-trigger-btn" id="openSinksFromTabBtn" aria-haspopup="dialog" aria-controls="sinksModal">
+          <span id="openSinksFromTabLabel">接口状态与接入指引</span>
+        </button>
+      </div>
+
+      <section class="achieve-grid" id="achieveGrid">
+        <article class="achieve-card" style="--accent: #4fb3bf; --accent-soft: rgba(79,179,191,0.14);">
+          <div class="achieve-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 18 22 12 16 6" />
+              <polyline points="8 6 2 12 8 18" />
+            </svg>
+          </div>
+          <div class="achieve-body">
+            <div class="achieve-label" id="achLblJs">JS 资产投毒</div>
+            <div class="achieve-val" id="achValJs">0</div>
+            <div class="achieve-sub" id="achSubJs">诱导 AI 读取虚假路由图谱</div>
+          </div>
+        </article>
+
+        <article class="achieve-card" style="--accent: #cbb254; --accent-soft: rgba(203,178,84,0.14);">
+          <div class="achieve-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2" />
+            </svg>
+          </div>
+          <div class="achieve-body">
+            <div class="achieve-label" id="achLblTraps">海市蜃楼陷阱响应</div>
+            <div class="achieve-val" id="achValTraps">0</div>
+            <div class="achieve-sub" id="achSubTraps">已拦截并投喂拟真蜜罐载荷</div>
+          </div>
+        </article>
+
+        <article class="achieve-card" style="--accent: #df8d4c; --accent-soft: rgba(223,141,76,0.14);">
+          <div class="achieve-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 22h14" />
+              <path d="M5 2h14" />
+              <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" />
+              <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />
+            </svg>
+          </div>
+          <div class="achieve-body">
+            <div class="achieve-label" id="achLblTarpitConn">焦油坑捕获连接</div>
+            <div class="achieve-val" id="achValTarpitConn">0</div>
+            <div class="achieve-sub" id="achSubTarpitConn">当前活跃 0 · 溢出拒接 0</div>
+          </div>
+        </article>
+
+        <article class="achieve-card" style="--accent: #dc6b7c; --accent-soft: rgba(220,107,124,0.14);">
+          <div class="achieve-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9" />
+              <polyline points="12 7 12 12 15.5 14" />
+            </svg>
+          </div>
+          <div class="achieve-body">
+            <div class="achieve-label" id="achLblStalled">累计拖延时间</div>
+            <div class="achieve-val" id="achValStalled">0.0s</div>
+            <div class="achieve-sub" id="achSubStalled">持续消耗攻击者并发与超时预算</div>
+          </div>
+        </article>
+
+        <article class="achieve-card" style="--accent: #5b9bd5; --accent-soft: rgba(91,155,213,0.14);">
+          <div class="achieve-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <ellipse cx="12" cy="5" rx="9" ry="3" />
+              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+            </svg>
+          </div>
+          <div class="achieve-body">
+            <div class="achieve-label" id="achLblBloat">KV-Cache 膨胀交付</div>
+            <div class="achieve-val" id="achValBloat">0.0 KB</div>
+            <div class="achieve-sub" id="achSubBloat">估算额外耗损 ~0 tokens</div>
+          </div>
+        </article>
+
+        <article class="achieve-card" style="--accent: #2ea885; --accent-soft: rgba(46,168,133,0.14);">
+          <div class="achieve-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+          </div>
+          <div class="achieve-body">
+            <div class="achieve-label" id="achLblSoc">SOC 遥测投递率</div>
+            <div class="achieve-val" id="achValSoc">N/A</div>
+            <div class="achieve-sub" id="achSubSoc">队列 0 · 丢弃 0 · DLQ 0</div>
+            <div class="sink-tags" id="socSinkTags"></div>
+          </div>
+        </article>
+      </section>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h2 class="panel-title" id="canaryPanelTitle">金丝雀令牌追踪账本</h2>
+          </div>
+          <span class="panel-meta" id="canaryPanelMeta">0 issued</span>
+        </div>
+        <div class="filter-bar">
+          <input type="search" id="canarySearchInput" class="filter-input grow" placeholder="搜索金丝雀 ID / IP / 陷阱 / 路径..." aria-label="Search canaries" />
+          <button type="button" class="chip-btn" id="canaryReusedOnlyBtn">仅看回流命中</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th id="thCnId">金丝雀 ID</th>
+                <th id="thCnIp">来源 IP</th>
+                <th id="thCnSess">会话 ID</th>
+                <th id="thCnTrap">诱饵陷阱</th>
+                <th id="thCnReuse">回流次数</th>
+                <th id="thCnIssued">签发时间 (UTC)</th>
+                <th id="thCnLastSeen">最后回流 (UTC)</th>
+                <th id="thCnPath">回流路径</th>
+              </tr>
+            </thead>
+            <tbody id="canariesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot-note">
+      <span id="footLeft">PhantomGrid · 幻影矩阵 · MIGUAN Core（100% 离线，零外部依赖）</span>
+      <span id="footRight" class="mono"></span>
+    </footer>
+  </div>
+
+  <!-- SVG Hover Tooltip -->
+  <div id="chartTooltip" class="chart-tooltip" role="tooltip"></div>
+
+  <!-- SOC / Syslog Sinks Drawer -->
+  <div id="sinksModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sinksDrawerTitle">
+    <div class="drawer">
+      <div class="drawer-head">
+        <div>
+          <h3 class="drawer-title" id="sinksDrawerTitle">SOC / Syslog 接口与接入指引</h3>
+          <div class="panel-meta" id="sinksDrawerSub" style="margin-top:2px;">CEF / RFC5424 · Async Webhook JSON · Rotating JSONL + DLQ</div>
+        </div>
+        <button type="button" class="icon-btn" id="sinksCloseBtn">关闭 (ESC)</button>
+      </div>
+      <div class="drawer-body">
+        <div class="sink-cards" id="sinksStatusList"></div>
+        <div class="json-header">
+          <span class="panel-title" id="sinksGuideTitle" style="font-size:12.5px;">SIEM / SOC 快速接入配置 (.env)</span>
+          <button type="button" class="icon-btn" id="copyEnvBtn">复制 .env 模板</button>
+        </div>
+        <p class="sink-guide-note" id="sinksGuideNote">支持 Splunk / ELK / QRadar / Sentinel / 飞书 Webhook 等接收端；修改环境变量后重启服务生效。</p>
+        <pre class="json-pre" id="envSnippetPre"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Event Detail Drawer -->
+  <div id="eventModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer">
+      <div class="drawer-head">
+        <div>
+          <h3 class="drawer-title" id="drawerTitle">事件详情</h3>
+          <div class="panel-meta" id="drawerSub" style="margin-top:2px;"></div>
+        </div>
+        <button type="button" class="icon-btn" id="drawerCloseBtn">ESC</button>
+      </div>
+      <div class="drawer-body">
+        <div class="kv-grid" id="drawerMetaGrid"></div>
+        <div class="json-header">
+          <span class="panel-title" id="drawerJsonLabel" style="font-size:12px;">原始遥测 JSON</span>
+          <button type="button" class="icon-btn" id="copyJsonBtn">复制 JSON</button>
+        </div>
+        <pre class="json-pre" id="drawerJsonPre"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================== I18N DICTIONARY ======================== */
+      const I18N = {
+        zh: {
+          brandTitle: "PhantomGrid · 幻影矩阵",
+          brandSub: "反 AI 渗透主动欺骗与安全战情中心",
+          modeLabel: "模式",
+          personaLabel: "画像",
+          uptimeLabel: "运行",
+          engineArmed: "已布防",
+          engineBypassed: "已旁路",
+          refresh: "刷新",
+          sinksBtnLabel: "SOC / Syslog 接口",
+          bypassReasonPh: "旁路操作原因...",
+          bypassOff: "紧急旁路：关闭",
+          bypassOn: "解除旁路（恢复布防）",
+          bypassBanner: "注意：紧急旁路模式已激活，所有流量正直接透传至上游真实服务。",
+          bypassReasonPrefix: "原因",
+          bypassToggleOkOn: "已开启紧急旁路",
+          bypassToggleOkOff: "已关闭旁路，主动防御重新布防",
+          bypassToggleErr: "旁路切换失败",
+          fetchErr: "遥测拉取失败：",
+          syncPrefix: "3s · 更新于 ",
+          syncFetching: "同步中...",
+          syncError: "连接异常",
+
+          tabOverview: "威胁态势",
+          tabAttackers: "攻击者画像",
+          tabCountermeasures: "反制成果与金丝雀",
+
+          kpiEval: "总评估请求",
+          kpiEvalSub: "活跃会话 {n}",
+          kpiConfirmed: "确认 AI 攻击者",
+          kpiConfirmedSub: "可疑 {s} · 正常 {n}",
+          kpiTraps: "陷阱触发与投毒",
+          kpiTrapsSub: "陷阱 {t} · JS投毒 {j}",
+          kpiCanary: "金丝雀回流铁证",
+          kpiCanarySub: "已签发 {i} 枚令牌",
+          kpiTarpit: "焦油坑累计拖延",
+          kpiTarpitSub: "已拖入 {n} 次连接",
+          kpiBloat: "膨胀与算力耗损",
+          kpiBloatSub: "估算消耗 ~{tok} tokens",
+
+          chartTrendTitle: "实时威胁趋势（近 12 分钟）",
+          chartTrendIdle: "近 12 分钟暂无威胁事件 · 蜜罐静默监听中",
+          chartStageTitle: "反制漏斗与阶段分布",
+          donutLabel: "事件总数",
+          legCrit: "严重",
+          legHigh: "高危",
+          legMed: "中危",
+          legLow: "低危",
+          legTotal: "总计",
+          trendBucketTitle: "时间窗口",
+
+          sourcesTitle: "攻击来源 TOP",
+          sourcesEmpty: "暂无攻击来源记录",
+          sourcesHits: "{n} 次告警",
+          sourcesSess: "{n} 会话",
+          sourcesScore: "峰值 {n}",
+          sourcesCanary: "金丝雀",
+          sourcesJumpHint: "点击跳转并筛选该 IP 的会话画像",
+          targetsTitle: "高频受攻击入口",
+          targetsEmpty: "暂无高频受攻击路径",
+
+          feedTitle: "实时威胁告警流",
+          feedEmpty: "当前筛选条件下暂无告警事件",
+          all: "全部",
+          stageAll: "全部阶段",
+          clearFilter: "清除筛选",
+          reset: "重置",
+          eventsCount: "{n} 条事件",
+          sessionsCount: "{n} 个会话",
+          ipsCount: "{n} 个 IP",
+          pathsCount: "{n} 个路径",
+          canariesCount: "{n} 枚已签发",
+          reusedOnly: "仅看回流命中",
+          reusedTag: "回流 {n}",
+
+          sessPanelTitle: "攻击者画像与活跃会话",
+          sessSearchPh: "搜索 IP / 会话 ID / 信号...",
+          sessEmpty: "未匹配到活跃会话",
+          tierAll: "全部",
+          tierConfirmed: "确认 AI",
+          tierSuspicious: "可疑",
+          tierNormal: "正常",
+          thSessIp: "来源 IP",
+          thSessId: "会话 ID",
+          thSessTier: "威胁等级",
+          thSessScore: "评分 (峰值 / 最近)",
+          thSessReqs: "请求数",
+          thSessSigs: "触发信号",
+          thSessLast: "最后活跃",
+          scoreLast: "最近 {n}",
+
+          achLblJs: "JS 资产投毒",
+          achSubJs: "诱导 AI Agent 读取虚假 API 拓扑图谱",
+          achLblTraps: "海市蜃楼陷阱响应",
+          achSubTraps: "已命中并投喂拟真蜜罐诱饵响应",
+          achLblTarpitConn: "焦油坑捕获连接",
+          achSubTarpitConn: "当前活跃 {a} · 溢出拒接 {o}",
+          achLblStalled: "累计拖延时间",
+          achSubStalled: "持续消耗攻击者并发槽位与超时预算",
+          achLblBloat: "KV-Cache 膨胀交付",
+          achSubBloat: "启发式估算耗损 ~{tok} tokens",
+          achLblSoc: "SOC 遥测投递率",
+          achSubSoc: "队列 {q} · 丢弃 {d} · DLQ {l}",
+          sinkWebhook: "Webhook",
+          sinkSyslog: "Syslog",
+          sinkJsonl: "JSONL",
+          sinkOff: "未启用",
+          socChannelTitle: "SOC / Syslog 上报通道",
+          openSinksFromTabLabel: "接口状态与接入指引",
+          sinksDrawerTitle: "SOC / Syslog 接口与接入指引",
+          sinksDrawerSub: "CEF / RFC5424 · Async Webhook JSON · Rotating JSONL + DLQ",
+          sinksGuideTitle: "SIEM / SOC 快速接入配置 (.env)",
+          sinksGuideNote: "支持 Splunk / ELK / QRadar / Sentinel / 飞书 Webhook 等接收端；修改环境变量后重启服务生效。",
+          copyEnvBtn: "复制 .env 模板",
+          sinkActive: "已启用",
+          sinkStandby: "待机",
+          sinkError: "有异常",
+          sinkSyslogTitle: "CEF / RFC5424 Syslog",
+          sinkWebhookTitle: "Async Webhook JSON",
+          sinkJsonlTitle: "Local Rotating JSONL + DLQ",
+          sinkNotConfiguredSyslog: "未配置远程目标（设置 MIGUAN_SOC_SYSLOG_HOST 启用）",
+          sinkNotConfiguredWebhook: "未配置回调地址（设置 MIGUAN_SOC_WEBHOOK_URL 启用）",
+          sinkTargetPrefix: "目标",
+          sinkProtocolPrefix: "协议",
+          sinkAuthOn: "Bearer 鉴权已配置",
+          sinkAuthOff: "无 Bearer 鉴权",
+          sinkOk: "成功",
+          sinkFailed: "失败",
+          sinkDelivered: "已投递",
+          sinkQueue: "队列",
+          sinkDropped: "丢弃",
+          sinkDlq: "DLQ",
+
+          canaryPanelTitle: "金丝雀令牌追踪账本",
+          canarySearchPh: "搜索金丝雀 ID / IP / 陷阱 / 路径...",
+          canaryEmpty: "暂无金丝雀令牌记录",
+          thCnId: "金丝雀 ID",
+          thCnIp: "来源 IP",
+          thCnSess: "会话 ID",
+          thCnTrap: "诱饵陷阱",
+          thCnReuse: "回流次数",
+          thCnIssued: "签发时间 (UTC)",
+          thCnLastSeen: "最后回流 (UTC)",
+          thCnPath: "回流路径",
+
+          drawerTitle: "威胁事件详情",
+          drawerJsonLabel: "原始遥测 JSON",
+          copyJson: "复制 JSON",
+          copied: "已复制到剪贴板",
+          copyFail: "复制失败",
+          close: "关闭 (ESC)",
+          kvEventId: "事件 ID",
+          kvTimestamp: "时间戳 (UTC)",
+          kvStage: "防御阶段",
+          kvSeverity: "严重等级",
+          kvMitre: "MITRE 技术",
+          kvSourceIp: "来源 IP",
+          kvSessionId: "会话 ID",
+          kvThreatLevel: "威胁定级",
+          kvScore: "风险评分",
+          kvMethodPath: "方法与路径",
+          kvCountermeasure: "反制动作",
+          kvCanaryId: "金丝雀 ID",
+
+          stages: {
+            RECON_DETECTED: "侦察识别",
+            GRAPH_POISONED: "图谱投毒",
+            TRAP_HIT: "陷阱命中",
+            CANARY_REUSED: "金丝雀回流",
+            TARPIT_ENGAGED: "焦油坑拖延",
+            BYPASS_TOGGLED: "旁路切换",
+          },
+          signals: {
+            S1_BURST_AFTER_THINK: "S1 思考后突发",
+            S2_JS_TO_API: "S2 JS→API 探测",
+            S3_STACK_ANOMALY: "S3 协议栈异常",
+            S4_PROBE_PAYLOAD: "S4 探测载荷",
+            S5_DECOY_HIT: "S5 诱饵命中",
+            S5_CANARY_REUSED: "S5 金丝雀回流",
+          },
+          countermeasures: {
+            tarpit: "焦油坑",
+            serve_trap: "陷阱响应",
+            poison_js: "JS 投毒",
+            passthrough: "透传",
+            bypass_enabled: "旁路开启",
+            bypass_disabled: "旁路关闭",
+          },
+          personaDefault: "通用",
+          agoSec: "{n}秒前",
+          agoMin: "{n}分钟前",
+          agoHour: "{n}小时前",
+          agoDay: "{n}天前",
+          justNow: "刚刚",
+          footLeft: "PhantomGrid · 幻影矩阵 · MIGUAN Core（100% 离线，零外部依赖）",
+          footRight: "源站隔离 · 实时轮询 3s",
+          sourceDerived: "前端聚合",
+          sourceOverview: "Overview API",
+        },
+        en: {
+          brandTitle: "PhantomGrid",
+          brandSub: "Anti-AI Deception & SOC Command Console",
+          modeLabel: "MODE",
+          personaLabel: "PERSONA",
+          uptimeLabel: "UP",
+          engineArmed: "ARMED",
+          engineBypassed: "BYPASSED",
+          refresh: "Refresh",
+          sinksBtnLabel: "SOC Sinks",
+          bypassReasonPh: "Bypass reason...",
+          bypassOff: "EMERGENCY BYPASS: OFF",
+          bypassOn: "DISABLE BYPASS (RE-ARM)",
+          bypassBanner: "Warning: Emergency bypass is ACTIVE. All inbound traffic is passing straight to upstream.",
+          bypassReasonPrefix: "Reason",
+          bypassToggleOkOn: "Emergency bypass enabled",
+          bypassToggleOkOff: "Bypass disabled — defense re-armed",
+          bypassToggleErr: "Failed to toggle bypass",
+          fetchErr: "Telemetry fetch error: ",
+          syncPrefix: "3s · Updated ",
+          syncFetching: "Syncing...",
+          syncError: "Link Error",
+
+          tabOverview: "Threat Overview",
+          tabAttackers: "Attackers & Sessions",
+          tabCountermeasures: "Countermeasures & Canaries",
+
+          kpiEval: "Total Evaluated",
+          kpiEvalSub: "Active Sessions {n}",
+          kpiConfirmed: "Confirmed AI Agents",
+          kpiConfirmedSub: "Suspicious {s} · Normal {n}",
+          kpiTraps: "Traps & Poisoning",
+          kpiTrapsSub: "Traps {t} · Poisoned {j}",
+          kpiCanary: "Canary Replays",
+          kpiCanarySub: "{i} tokens issued",
+          kpiTarpit: "Stalled Tarpit Time",
+          kpiTarpitSub: "Tarpits Engaged: {n}",
+          kpiBloat: "KV-Cache Bloat",
+          kpiBloatSub: "Est. ~{tok} tokens wasted",
+
+          chartTrendTitle: "Threat Activity Trend (12-min window)",
+          chartTrendIdle: "No threat events in the last 12 min · Honeypot standing by",
+          chartStageTitle: "Countermeasure Funnel & Stages",
+          donutLabel: "Events",
+          legCrit: "CRITICAL",
+          legHigh: "HIGH",
+          legMed: "MEDIUM",
+          legLow: "LOW",
+          legTotal: "TOTAL",
+          trendBucketTitle: "Bucket",
+
+          sourcesTitle: "Attack Sources TOP",
+          sourcesEmpty: "No attack sources observed yet",
+          sourcesHits: "{n} alerts",
+          sourcesSess: "{n} sess",
+          sourcesScore: "Peak {n}",
+          sourcesCanary: "CANARY",
+          sourcesJumpHint: "Click to inspect sessions from this IP",
+          targetsTitle: "Top Targeted Endpoints",
+          targetsEmpty: "No targeted endpoints recorded yet",
+
+          feedTitle: "Live Threat Event Feed",
+          feedEmpty: "No events match the current filter",
+          all: "ALL",
+          stageAll: "All Stages",
+          clearFilter: "Clear",
+          reset: "Reset",
+          eventsCount: "{n} events",
+          sessionsCount: "{n} sessions",
+          ipsCount: "{n} IPs",
+          pathsCount: "{n} paths",
+          canariesCount: "{n} issued",
+          reusedOnly: "Reused Only",
+          reusedTag: "HIT {n}",
+
+          sessPanelTitle: "Attackers & Active Sessions",
+          sessSearchPh: "Search IP / Session ID / Signal...",
+          sessEmpty: "No matching active sessions",
+          tierAll: "ALL",
+          tierConfirmed: "CONFIRMED",
+          tierSuspicious: "SUSPICIOUS",
+          tierNormal: "NORMAL",
+          thSessIp: "Source IP",
+          thSessId: "Session ID",
+          thSessTier: "Threat Level",
+          thSessScore: "Score (Max / Last)",
+          thSessReqs: "Requests",
+          thSessSigs: "Triggered Signals",
+          thSessLast: "Last Seen",
+          scoreLast: "last {n}",
+
+          achLblJs: "JS Bundles Poisoned",
+          achSubJs: "Seeded deceptive API route graphs to AI agents",
+          achLblTraps: "Mirage Traps Served",
+          achSubTraps: "Intercepted probes with synthetic decoy payloads",
+          achLblTarpitConn: "Tarpit Connections Engaged",
+          achSubTarpitConn: "Active {a} · Overflow Rejected {o}",
+          achLblStalled: "Cumulative Stalled Time",
+          achSubStalled: "Draining attacker concurrency and timeout budgets",
+          achLblBloat: "KV-Cache Bloat Delivered",
+          achSubBloat: "Heuristic est. ~{tok} tokens wasted",
+          achLblSoc: "SOC Telemetry Delivery Rate",
+          achSubSoc: "Q:{q} · Drop:{d} · DLQ:{l}",
+          sinkWebhook: "Webhook",
+          sinkSyslog: "Syslog",
+          sinkJsonl: "JSONL",
+          sinkOff: "off",
+          socChannelTitle: "SOC / Syslog Output Channels",
+          openSinksFromTabLabel: "Sink Status & Guide",
+          sinksDrawerTitle: "SOC Sinks & Integration Guide",
+          sinksDrawerSub: "CEF / RFC5424 · Async Webhook JSON · Rotating JSONL + DLQ",
+          sinksGuideTitle: "SIEM / SOC Quick Onboarding (.env)",
+          sinksGuideNote: "Compatible with Splunk / ELK / QRadar / Sentinel / Feishu Webhook collectors; restart service after updating env vars.",
+          copyEnvBtn: "Copy .env Template",
+          sinkActive: "Active",
+          sinkStandby: "Standby",
+          sinkError: "Degraded",
+          sinkSyslogTitle: "CEF / RFC5424 Syslog",
+          sinkWebhookTitle: "Async Webhook JSON",
+          sinkJsonlTitle: "Local Rotating JSONL + DLQ",
+          sinkNotConfiguredSyslog: "No remote target (set MIGUAN_SOC_SYSLOG_HOST to enable)",
+          sinkNotConfiguredWebhook: "No endpoint configured (set MIGUAN_SOC_WEBHOOK_URL to enable)",
+          sinkTargetPrefix: "Target",
+          sinkProtocolPrefix: "Protocol",
+          sinkAuthOn: "Bearer auth configured",
+          sinkAuthOff: "No Bearer token",
+          sinkOk: "OK",
+          sinkFailed: "Failed",
+          sinkDelivered: "Delivered",
+          sinkQueue: "Queue",
+          sinkDropped: "Dropped",
+          sinkDlq: "DLQ",
+
+          canaryPanelTitle: "Canary JWT Tracking Ledger",
+          canarySearchPh: "Search canary ID / IP / trap / path...",
+          canaryEmpty: "No canary tokens issued yet",
+          thCnId: "Canary ID",
+          thCnIp: "Source IP",
+          thCnSess: "Session ID",
+          thCnTrap: "Trap ID",
+          thCnReuse: "Reuses",
+          thCnIssued: "Issued (UTC)",
+          thCnLastSeen: "Last Seen (UTC)",
+          thCnPath: "Last Seen Path",
+
+          drawerTitle: "Threat Event Inspector",
+          drawerJsonLabel: "Raw Telemetry JSON",
+          copyJson: "Copy JSON",
+          copied: "Copied to clipboard",
+          copyFail: "Copy failed",
+          close: "Close (ESC)",
+          kvEventId: "Event ID",
+          kvTimestamp: "Timestamp (UTC)",
+          kvStage: "Defense Stage",
+          kvSeverity: "Severity",
+          kvMitre: "MITRE ATT&CK",
+          kvSourceIp: "Source IP",
+          kvSessionId: "Session ID",
+          kvThreatLevel: "Threat Level",
+          kvScore: "Score",
+          kvMethodPath: "Method & Path",
+          kvCountermeasure: "Countermeasure",
+          kvCanaryId: "Canary ID",
+
+          stages: {
+            RECON_DETECTED: "Recon Detected",
+            GRAPH_POISONED: "Graph Poisoned",
+            TRAP_HIT: "Trap Hit",
+            CANARY_REUSED: "Canary Reused",
+            TARPIT_ENGAGED: "Tarpit Engaged",
+            BYPASS_TOGGLED: "Bypass Toggled",
+          },
+          signals: {
+            S1_BURST_AFTER_THINK: "S1 Burst After Think",
+            S2_JS_TO_API: "S2 JS-to-API Pivot",
+            S3_STACK_ANOMALY: "S3 Stack Anomaly",
+            S4_PROBE_PAYLOAD: "S4 Probe Payload",
+            S5_DECOY_HIT: "S5 Decoy Hit",
+            S5_CANARY_REUSED: "S5 Canary Reused",
+          },
+          countermeasures: {
+            tarpit: "Tarpit",
+            serve_trap: "Trap Served",
+            poison_js: "JS Poisoned",
+            passthrough: "Passthrough",
+            bypass_enabled: "Bypass ON",
+            bypass_disabled: "Bypass OFF",
+          },
+          personaDefault: "generic",
+          agoSec: "{n}s ago",
+          agoMin: "{n}m ago",
+          agoHour: "{n}h ago",
+          agoDay: "{n}d ago",
+          justNow: "just now",
+          footLeft: "PhantomGrid · MIGUAN Core · Anti-AI Deception Console (100% Offline, Zero CDN)",
+          footRight: "Isolated Control Plane · Poll 3s",
+          sourceDerived: "Local Rollup",
+          sourceOverview: "Overview API",
+        },
+      };
+
+      const DEFENSE_STAGES = [
+        { key: "RECON_DETECTED", color: "#5b9bd5" },
+        { key: "GRAPH_POISONED", color: "#4fb3bf" },
+        { key: "TRAP_HIT",       color: "#cbb254" },
+        { key: "CANARY_REUSED",  color: "#a78bfa" },
+        { key: "TARPIT_ENGAGED", color: "#df8d4c" },
+      ];
+
+      const SEV_COLORS = {
+        CRITICAL: "#dc6b7c",
+        HIGH: "#df8d4c",
+        MEDIUM: "#cbb254",
+        LOW: "#5b9bd5",
+      };
+
+      const ENV_SNIPPET = [
+        "# PhantomGrid / MIGUAN SOC Sinks Configuration",
+        "# Splunk / ELK / QRadar / Sentinel / Feishu Webhook",
+        "",
+        "# 1) CEF / RFC5424 Syslog Forwarding (udp | tcp)",
+        "MIGUAN_SOC_SYSLOG_HOST=<siem-collector-host>",
+        "MIGUAN_SOC_SYSLOG_PORT=5140",
+        "MIGUAN_SOC_SYSLOG_PROTOCOL=udp",
+        "",
+        "# 2) Async Webhook JSON Forwarding (Bearer optional)",
+        "MIGUAN_SOC_WEBHOOK_URL=<your-soc-webhook-endpoint>",
+        "MIGUAN_SOC_WEBHOOK_TOKEN=<optional-bearer-token>",
+        "",
+        "# 3) Local Rotating JSONL & Dead-Letter Queue",
+        "MIGUAN_DATA_DIR=data",
+      ].join("\n");
+
+      /* ======================== SAFE HELPERS ======================== */
+      function safeGetStorage(key) {
+        try { return window.localStorage.getItem(key); } catch (_) { return null; }
+      }
+      function safeSetStorage(key, val) {
+        try { window.localStorage.setItem(key, val); } catch (_) { /* ignore */ }
+      }
+
+      function detectInitialLang() {
+        const saved = safeGetStorage("miguan_lang");
+        if (saved === "zh" || saved === "en") return saved;
+        const nav = String(navigator.language || "").toLowerCase();
+        if (nav.startsWith("en")) return "en";
+        return "zh";
+      }
+
+      function escHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function t(key, vars) {
+        const dict = I18N[state.lang] || I18N.zh;
+        let str = dict[key] ?? I18N.en[key] ?? key;
+        if (vars && typeof vars === "object") {
+          for (const k of Object.keys(vars)) {
+            str = str.replaceAll("{" + k + "}", String(vars[k]));
+          }
+        }
+        return str;
+      }
+
+      function stageLabel(code) {
+        const dict = (I18N[state.lang] && I18N[state.lang].stages) || {};
+        return dict[code] || String(code || "UNKNOWN");
+      }
+
+      function signalLabel(code) {
+        const dict = (I18N[state.lang] && I18N[state.lang].signals) || {};
+        return dict[code] || String(code || "");
+      }
+
+      function cmLabel(code) {
+        const c = String(code || "-");
+        const dict = (I18N[state.lang] && I18N[state.lang].countermeasures) || {};
+        return dict[c.toLowerCase()] || c;
+      }
+
+      function sevLabel(sev) {
+        const s = String(sev || "LOW").toUpperCase();
+        if (s === "CRITICAL") return t("legCrit");
+        if (s === "HIGH") return t("legHigh");
+        if (s === "MEDIUM") return t("legMed");
+        return t("legLow");
+      }
+
+      function tierLabel(level) {
+        const l = String(level || "NORMAL").toUpperCase();
+        if (l === "CONFIRMED_AGENT") return t("tierConfirmed");
+        if (l === "SUSPICIOUS") return t("tierSuspicious");
+        return t("tierNormal");
+      }
+
+      function fmtBytes(bytes) {
+        const b = Number(bytes || 0);
+        if (!Number.isFinite(b) || b <= 0) return "0.0 KB";
+        if (b >= 1048576) return (b / 1048576).toFixed(2) + " MB";
+        return (b / 1024).toFixed(1) + " KB";
+      }
+
+      function fmtNum(n) {
+        const v = Number(n || 0);
+        if (!Number.isFinite(v)) return "0";
+        return v.toLocaleString();
+      }
+
+      function fmtUptime(totalSec) {
+        const s = Math.max(0, Math.floor(Number(totalSec || 0)));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        const pad = (x) => String(x).padStart(2, "0");
+        return `${pad(h)}:${pad(m)}:${pad(sec)}`;
+      }
+
+      function fmtUtc(iso) {
+        if (!iso) return "--";
+        return String(iso).replace("T", " ").slice(0, 19);
+      }
+
+      function fmtClock(iso) {
+        if (!iso) return "--:--:--";
+        const s = String(iso);
+        const idx = s.indexOf("T");
+        if (idx >= 0) return s.slice(idx + 1, idx + 9);
+        return s.slice(0, 8);
+      }
+
+      function fmtRelativeMs(ms) {
+        const val = Number(ms || 0);
+        if (!Number.isFinite(val) || val <= 0) return "--";
+        const diffSec = Math.max(0, Math.floor((Date.now() - val) / 1000));
+        if (diffSec < 5) return t("justNow");
+        if (diffSec < 60) return t("agoSec", { n: diffSec });
+        if (diffSec < 3600) return t("agoMin", { n: Math.floor(diffSec / 60) });
+        if (diffSec < 86400) return t("agoHour", { n: Math.floor(diffSec / 3600) });
+        return t("agoDay", { n: Math.floor(diffSec / 86400) });
+      }
+
+      function shortId(id, len) {
+        const s = String(id || "-");
+        if (s.length <= len) return s;
+        return s.slice(0, len) + "…";
+      }
+
+      function estimateTokens(bytes) {
+        const b = Number(bytes || 0);
+        if (!Number.isFinite(b) || b <= 0) return 0;
+        return Math.round(b / 4);
+      }
+
+      /* ======================== APP STATE ======================== */
+      const state = {
+        lang: detectInitialLang(),
+        activeTab: "overview",
+        isFetching: false,
+        bypassed: false,
+        bypassReason: "normal",
+        serverUptimeBase: null,
+        serverUptimeFetchedAt: Date.now(),
+        clientStartedAt: Date.now(),
+        stats: {},
+        overview: null,
+        events: [],
+        sessions: [],
+        canaries: [],
+        lastSyncTime: null,
+        lastError: null,
+        selectedEvent: null,
+        trendBuckets: [],
+        filters: {
+          feedSeverity: "ALL",
+          feedStage: "ALL",
+          sessQuery: "",
+          sessTier: "ALL",
+          canaryQuery: "",
+          canaryReusedOnly: false,
+        },
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      let toastTimer = null;
+      function showToast(msg, isErr) {
+        const node = el("toast");
+        node.textContent = msg;
+        node.classList.toggle("err", Boolean(isErr));
+        node.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => node.classList.remove("show"), 2600);
+      }
+
+      /* ======================== DATA DERIVATION ======================== */
+      function buildTimelineFallback(events) {
+        const bucketCount = 12;
+        const now = new Date();
+        now.setSeconds(0, 0);
+        const nowMinMs = now.getTime();
+        const buckets = [];
+        const map = new Map();
+
+        for (let i = bucketCount - 1; i >= 0; i--) {
+          const ts = nowMinMs - i * 60000;
+          const d = new Date(ts);
+          const lbl = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+          const b = { label: lbl, total: 0, critical: 0, high: 0, medium: 0, low: 0 };
+          buckets.push(b);
+          map.set(ts, b);
+        }
+
+        for (const ev of events) {
+          const tMs = Date.parse(ev.timestamp_iso || "");
+          if (!Number.isFinite(tMs)) continue;
+          const d = new Date(tMs);
+          d.setSeconds(0, 0);
+          const b = map.get(d.getTime());
+          if (!b) continue;
+          b.total += 1;
+          const sev = String(ev.severity || "LOW").toUpperCase();
+          if (sev === "CRITICAL") b.critical += 1;
+          else if (sev === "HIGH") b.high += 1;
+          else if (sev === "MEDIUM") b.medium += 1;
+          else b.low += 1;
+        }
+        return buckets;
+      }
+
+      function normalizeTimeline(overview, events) {
+        if (overview && Array.isArray(overview.timeline) && overview.timeline.length > 0) {
+          return overview.timeline.slice(-12).map((b) => {
+            const crit = Number(b.critical ?? 0);
+            const high = Number(b.high ?? 0);
+            const med = Number(b.medium ?? 0);
+            const low = Number(b.low ?? 0);
+            const total = Number(b.total ?? (crit + high + med + low));
+            return {
+              label: String(b.label || "--:--"),
+              critical: crit,
+              high: high,
+              medium: med,
+              low: Math.max(0, low || (total - crit - high - med)),
+              total: total,
+            };
+          });
+        }
+        return buildTimelineFallback(events);
+      }
+
+      function deriveSeverityCounts(overview, events) {
+        const out = { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0 };
+        const src = overview && (overview.severity_breakdown || overview.severity_counts);
+        if (src && typeof src === "object") {
+          for (const k of Object.keys(out)) {
+            out[k] = Number(src[k] ?? src[k.toLowerCase()] ?? 0);
+          }
+          return out;
+        }
+        for (const ev of events) {
+          const sev = String(ev.severity || "LOW").toUpperCase();
+          if (sev in out) out[sev] += 1;
+          else out.LOW += 1;
+        }
+        return out;
+      }
+
+      function deriveStageCounts(overview, events) {
+        const out = {};
+        for (const s of DEFENSE_STAGES) out[s.key] = 0;
+        const src = overview && (overview.stage_breakdown || overview.stage_counts);
+        if (src && typeof src === "object") {
+          for (const s of DEFENSE_STAGES) {
+            out[s.key] = Number(src[s.key] ?? 0);
+          }
+          return out;
+        }
+        for (const ev of events) {
+          const st = String(ev.stage || "");
+          if (st in out) out[st] += 1;
+        }
+        return out;
+      }
+
+      function deriveAttackSources(overview, sessions, events) {
+        const rankTier = (lvl) => {
+          const l = String(lvl || "NORMAL").toUpperCase();
+          if (l === "CONFIRMED_AGENT") return 2;
+          if (l === "SUSPICIOUS") return 1;
+          return 0;
+        };
+
+        if (overview && Array.isArray(overview.attack_sources) && overview.attack_sources.length > 0) {
+          return overview.attack_sources.slice(0, 8).map((item) => ({
+            ip: String(item.source_ip || item.ip || "unknown"),
+            level: String(item.threat_level || item.level || "NORMAL").toUpperCase(),
+            score: Number(item.max_score ?? item.score ?? 0),
+            hits: Number(item.hit_count ?? item.event_count ?? item.count ?? 0),
+            sessions: Number(item.session_count ?? 1),
+            canary: Boolean(item.canary_reused || Number(item.canaries_reused || 0) > 0),
+          }));
+        }
+
+        const byIp = new Map();
+        const ensure = (ip) => {
+          const key = String(ip || "unknown");
+          if (!byIp.has(key)) {
+            byIp.set(key, { ip: key, level: "NORMAL", score: 0, hits: 0, sessSet: new Set(), canary: false });
+          }
+          return byIp.get(key);
+        };
+
+        for (const s of sessions) {
+          const rec = ensure(s.source_ip);
+          rec.sessSet.add(String(s.session_id || ""));
+          const sc = Number(s.max_score ?? s.last_score ?? 0);
+          if (sc > rec.score) rec.score = sc;
+          if (rankTier(s.level) > rankTier(rec.level)) rec.level = String(s.level || "NORMAL").toUpperCase();
+          const sigs = Array.isArray(s.triggered_signals) ? s.triggered_signals : [];
+          if (sigs.includes("S5_CANARY_REUSED")) rec.canary = true;
+        }
+        for (const ev of events) {
+          if (ev.stage === "BYPASS_TOGGLED") continue;
+          const rec = ensure(ev.source_ip);
+          rec.hits += 1;
+          if (ev.session_id) rec.sessSet.add(String(ev.session_id));
+          const sc = Number(ev.score ?? 0);
+          if (sc > rec.score) rec.score = sc;
+          if (rankTier(ev.threat_level) > rankTier(rec.level)) rec.level = String(ev.threat_level || "NORMAL").toUpperCase();
+          if (ev.stage === "CANARY_REUSED") rec.canary = true;
+        }
+
+        return Array.from(byIp.values())
+          .map((r) => ({ ip: r.ip, level: r.level, score: r.score, hits: r.hits, sessions: r.sessSet.size, canary: r.canary }))
+          .sort((a, b) => (rankTier(b.level) - rankTier(a.level)) || (b.score - a.score) || (b.hits - a.hits))
+          .slice(0, 8);
+      }
+
+      function deriveTopTargets(overview, events) {
+        if (overview && Array.isArray(overview.top_targets) && overview.top_targets.length > 0) {
+          return overview.top_targets.slice(0, 7).map((item) => ({
+            path: String(item.path_family || item.path || "/"),
+            count: Number(item.hits ?? item.count ?? 0),
+            severity: String(item.highest_severity || item.severity || "LOW").toUpperCase(),
+          }));
+        }
+        const sevRank = { LOW: 0, MEDIUM: 1, HIGH: 2, CRITICAL: 3 };
+        const byPath = new Map();
+        for (const ev of events) {
+          if (ev.stage === "BYPASS_TOGGLED") continue;
+          const p = String(ev.path_family || "/");
+          const cur = byPath.get(p) || { path: p, count: 0, severity: "LOW" };
+          cur.count += 1;
+          const sev = String(ev.severity || "LOW").toUpperCase();
+          if ((sevRank[sev] ?? 0) > (sevRank[cur.severity] ?? 0)) cur.severity = sev;
+          byPath.set(p, cur);
+        }
+        return Array.from(byPath.values())
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 7);
+      }
+
+      /* ======================== STATIC I18N SYNC ======================== */
+      function applyStaticI18n() {
+        document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+        el("langZh").classList.toggle("active", state.lang === "zh");
+        el("langEn").classList.toggle("active", state.lang === "en");
+
+        el("brandTitle").textContent = t("brandTitle");
+        el("brandSub").textContent = t("brandSub");
+        el("modeLabel").textContent = t("modeLabel");
+        el("personaLabel").textContent = t("personaLabel");
+        el("uptimeLabel").textContent = t("uptimeLabel");
+        el("refreshLabel").textContent = t("refresh");
+        el("sinksBtnLabel").textContent = t("sinksBtnLabel");
+        el("bypassReason").placeholder = t("bypassReasonPh");
+
+        el("tabLabelOverview").textContent = t("tabOverview");
+        el("tabLabelAttackers").textContent = t("tabAttackers");
+        el("tabLabelCountermeasures").textContent = t("tabCountermeasures");
+
+        el("kpiLblEval").textContent = t("kpiEval");
+        el("kpiLblConfirmed").textContent = t("kpiConfirmed");
+        el("kpiLblTraps").textContent = t("kpiTraps");
+        el("kpiLblCanary").textContent = t("kpiCanary");
+        el("kpiLblTarpit").textContent = t("kpiTarpit");
+        el("kpiLblBloat").textContent = t("kpiBloat");
+
+        el("chartTrendTitle").textContent = t("chartTrendTitle");
+        el("chartStageTitle").textContent = t("chartStageTitle");
+        el("legCrit").textContent = t("legCrit");
+        el("legHigh").textContent = t("legHigh");
+        el("legMed").textContent = t("legMed");
+        el("legLow").textContent = t("legLow");
+        el("legTotal").textContent = t("legTotal");
+
+        el("sourcesTitle").textContent = t("sourcesTitle");
+        el("targetsTitle").textContent = t("targetsTitle");
+        el("feedTitle").textContent = t("feedTitle");
+        el("fSevAll").textContent = t("all");
+        el("fSevCrit").textContent = t("legCrit");
+        el("fSevHigh").textContent = t("legHigh");
+        el("fSevMed").textContent = t("legMed");
+        el("fSevLow").textContent = t("legLow");
+        el("feedResetBtn").textContent = t("clearFilter");
+
+        const stageSel = el("feedStageFilter");
+        const prevStage = state.filters.feedStage;
+        const stageOpts = [
+          `<option value="ALL">${escHtml(t("stageAll"))}</option>`,
+          ...DEFENSE_STAGES.map((s) => `<option value="${escHtml(s.key)}">${escHtml(stageLabel(s.key))}</option>`),
+          `<option value="BYPASS_TOGGLED">${escHtml(stageLabel("BYPASS_TOGGLED"))}</option>`,
+        ];
+        stageSel.innerHTML = stageOpts.join("");
+        stageSel.value = prevStage;
+
+        el("sessPanelTitle").textContent = t("sessPanelTitle");
+        el("sessSearchInput").placeholder = t("sessSearchPh");
+        el("sTierAll").textContent = t("tierAll");
+        el("sTierConf").textContent = t("tierConfirmed");
+        el("sTierSus").textContent = t("tierSuspicious");
+        el("sTierNorm").textContent = t("tierNormal");
+        el("sessClearBtn").textContent = t("reset");
+
+        el("thSessIp").textContent = t("thSessIp");
+        el("thSessId").textContent = t("thSessId");
+        el("thSessTier").textContent = t("thSessTier");
+        el("thSessScore").textContent = t("thSessScore");
+        el("thSessReqs").textContent = t("thSessReqs");
+        el("thSessSigs").textContent = t("thSessSigs");
+        el("thSessLast").textContent = t("thSessLast");
+
+        el("achLblJs").textContent = t("achLblJs");
+        el("achSubJs").textContent = t("achSubJs");
+        el("achLblTraps").textContent = t("achLblTraps");
+        el("achSubTraps").textContent = t("achSubTraps");
+        el("achLblTarpitConn").textContent = t("achLblTarpitConn");
+        el("achLblStalled").textContent = t("achLblStalled");
+        el("achSubStalled").textContent = t("achSubStalled");
+        el("achLblBloat").textContent = t("achLblBloat");
+        el("achLblSoc").textContent = t("achLblSoc");
+
+        el("canaryPanelTitle").textContent = t("canaryPanelTitle");
+        el("canarySearchInput").placeholder = t("canarySearchPh");
+        el("canaryReusedOnlyBtn").textContent = t("reusedOnly");
+        el("thCnId").textContent = t("thCnId");
+        el("thCnIp").textContent = t("thCnIp");
+        el("thCnSess").textContent = t("thCnSess");
+        el("thCnTrap").textContent = t("thCnTrap");
+        el("thCnReuse").textContent = t("thCnReuse");
+        el("thCnIssued").textContent = t("thCnIssued");
+        el("thCnLastSeen").textContent = t("thCnLastSeen");
+        el("thCnPath").textContent = t("thCnPath");
+
+        el("socChannelTitle").textContent = t("socChannelTitle");
+        el("openSinksFromTabLabel").textContent = t("openSinksFromTabLabel");
+        el("sinksDrawerTitle").textContent = t("sinksDrawerTitle");
+        el("sinksDrawerSub").textContent = t("sinksDrawerSub");
+        el("sinksGuideTitle").textContent = t("sinksGuideTitle");
+        el("sinksGuideNote").textContent = t("sinksGuideNote");
+        el("copyEnvBtn").textContent = t("copyEnvBtn");
+        el("sinksCloseBtn").textContent = t("close");
+        el("envSnippetPre").textContent = ENV_SNIPPET;
+
+        el("drawerTitle").textContent = t("drawerTitle");
+        el("drawerJsonLabel").textContent = t("drawerJsonLabel");
+        el("copyJsonBtn").textContent = t("copyJson");
+        el("drawerCloseBtn").textContent = t("close");
+        el("footLeft").textContent = t("footLeft");
+        el("footRight").textContent = t("footRight");
+      }
+
+      /* ======================== RENDERERS ======================== */
+      function renderHeader() {
+        const stats = state.stats || {};
+        const ov = state.overview || {};
+        const bypassSnap = stats.bypass || {};
+        const isBypassed = Boolean(bypassSnap.bypassed ?? state.bypassed);
+        const reason = String(bypassSnap.reason || state.bypassReason || "normal");
+        state.bypassed = isBypassed;
+        state.bypassReason = reason;
+
+        const enginePill = el("enginePill");
+        const engineDot = el("engineDot");
+        const engineText = el("engineStateText");
+        const btn = el("bypassBtn");
+
+        if (isBypassed) {
+          enginePill.classList.remove("engine-armed");
+          enginePill.classList.add("engine-bypassed");
+          engineDot.classList.add("red");
+          engineText.textContent = t("engineBypassed");
+          btn.textContent = t("bypassOn");
+          btn.classList.add("restore");
+        } else {
+          enginePill.classList.add("engine-armed");
+          enginePill.classList.remove("engine-bypassed");
+          engineDot.classList.remove("red");
+          engineText.textContent = t("engineArmed");
+          btn.textContent = t("bypassOff");
+          btn.classList.remove("restore");
+        }
+
+        const deployMode = String(ov.deployment_mode || stats.deployment_mode || stats.mode || "FULL").toUpperCase();
+        el("modeValue").textContent = deployMode;
+
+        const persona = String(ov.honeypot_persona || ov.persona || stats.honeypot_persona || stats.persona || t("personaDefault"));
+        el("personaValue").textContent = persona;
+
+        // Alert banner priority: fetch error > bypass active
+        const banner = el("alertBanner");
+        const bText = el("alertBannerText");
+        const bMeta = el("alertBannerMeta");
+        if (state.lastError) {
+          banner.className = "alert-banner show";
+          bText.textContent = t("fetchErr") + state.lastError;
+          bMeta.textContent = "";
+        } else if (isBypassed) {
+          banner.className = "alert-banner show bypass-warn";
+          bText.textContent = t("bypassBanner");
+          bMeta.textContent = `${t("bypassReasonPrefix")}: ${reason}`;
+        } else {
+          banner.className = "alert-banner";
+        }
+
+        const syncDot = el("syncDot");
+        if (state.lastError) {
+          syncDot.className = "pulse-dot red";
+          el("syncText").textContent = t("syncError");
+        } else if (state.lastSyncTime) {
+          syncDot.className = "pulse-dot cyan";
+          el("syncText").textContent = t("syncPrefix") + state.lastSyncTime;
+        }
+      }
+
+      function renderUptimeClock() {
+        let elapsedSec;
+        if (typeof state.serverUptimeBase === "number" && Number.isFinite(state.serverUptimeBase)) {
+          elapsedSec = state.serverUptimeBase + (Date.now() - state.serverUptimeFetchedAt) / 1000;
+        } else {
+          elapsedSec = (Date.now() - state.clientStartedAt) / 1000;
+        }
+        el("uptimeValue").textContent = fmtUptime(elapsedSec);
+      }
+
+      function renderKpisAndTabCounts() {
+        const stats = state.stats || {};
+        const ov = state.overview || {};
+        const det = stats.detector || {};
+        const dec = stats.deception || {};
+        const proxy = stats.proxy || {};
+        const sessions = state.sessions;
+
+        // Exact backend contract keys: total_evaluated, confirmed_sessions, tarpit_total_seconds, canaries_reused
+        const totalEvaluated = Number(det.total_evaluated ?? proxy.total_requests ?? 0);
+        const activeSess = Number(det.active_sessions ?? stats.session_count ?? sessions.length);
+        el("kpiEvalVal").textContent = fmtNum(totalEvaluated);
+        el("kpiEvalSub").textContent = t("kpiEvalSub", { n: fmtNum(activeSess) });
+
+        const confirmedSessions = Number(
+          det.confirmed_sessions !== undefined
+            ? det.confirmed_sessions
+            : sessions.filter((s) => s.level === "CONFIRMED_AGENT").length
+        );
+        const suspiciousSessions = Number(
+          det.suspicious_sessions !== undefined
+            ? det.suspicious_sessions
+            : sessions.filter((s) => s.level === "SUSPICIOUS").length
+        );
+        const normalSessions = Number(
+          det.normal_sessions !== undefined
+            ? det.normal_sessions
+            : sessions.filter((s) => s.level === "NORMAL").length
+        );
+        el("kpiConfirmedVal").textContent = fmtNum(confirmedSessions);
+        el("kpiConfirmedSub").textContent = t("kpiConfirmedSub", { s: fmtNum(suspiciousSessions), n: fmtNum(normalSessions) });
+        el("kpiCardConfirmed").classList.toggle("hot", confirmedSessions > 0);
+
+        const trapsServed = Number(dec.traps_served ?? 0);
+        const jsPoisoned = Number(dec.js_poisoned_count ?? 0);
+        el("kpiTrapsVal").textContent = fmtNum(trapsServed + jsPoisoned);
+        el("kpiTrapsSub").textContent = t("kpiTrapsSub", { t: fmtNum(trapsServed), j: fmtNum(jsPoisoned) });
+
+        const canariesReused = Number(dec.canaries_reused ?? stats.canary_reuse_total ?? 0);
+        const canariesIssued = Number(dec.canaries_issued ?? stats.canary_count ?? state.canaries.length);
+        el("kpiCanaryVal").textContent = `${fmtNum(canariesReused)} / ${fmtNum(canariesIssued)}`;
+        el("kpiCanarySub").textContent = t("kpiCanarySub", { i: fmtNum(canariesIssued) });
+        el("kpiCardCanary").classList.toggle("hot-canary", canariesReused > 0);
+
+        const tarpitSec = Number(proxy.tarpit_total_seconds ?? 0);
+        const tarpitsEngaged = Number(dec.tarpits_engaged ?? 0);
+        el("kpiTarpitVal").textContent = `${tarpitSec.toFixed(1)}s`;
+        el("kpiTarpitSub").textContent = t("kpiTarpitSub", { n: fmtNum(tarpitsEngaged) });
+
+        const bloatBytes = Number(dec.total_bloat_bytes ?? 0);
+        const estTokens = Number(ov.est_tokens_wasted ?? ov.estimated_tokens_wasted ?? estimateTokens(bloatBytes));
+        el("kpiBloatVal").textContent = fmtBytes(bloatBytes);
+        el("kpiBloatSub").textContent = t("kpiBloatSub", { tok: fmtNum(estTokens) });
+
+        // Tab badge counts
+        el("tabCountOverview").textContent = fmtNum(state.events.length);
+        const atkCountEl = el("tabCountAttackers");
+        atkCountEl.textContent = fmtNum(sessions.length);
+        atkCountEl.classList.toggle("alert", confirmedSessions > 0);
+
+        const cnCountEl = el("tabCountCanaries");
+        cnCountEl.textContent = canariesReused > 0 ? `${canariesReused}!` : fmtNum(canariesIssued);
+        cnCountEl.classList.toggle("canary-alert", canariesReused > 0);
+      }
+
+      function renderTrendChart() {
+        const buckets = normalizeTimeline(state.overview, state.events);
+        state.trendBuckets = buckets;
+        const wrap = el("trendChartWrap");
+        el("chartTrendMeta").textContent = state.overview && Array.isArray(state.overview.timeline)
+          ? t("sourceOverview")
+          : t("sourceDerived");
+
+        const measuredW = Math.round(wrap.clientWidth || 0);
+        const W = measuredW >= 320 ? measuredW : 720;
+        const H = 235;
+        const padL = 38;
+        const padR = 14;
+        const padT = 18;
+        const padB = 34;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const maxRaw = buckets.reduce((m, b) => Math.max(m, b.total, b.critical + b.high + b.medium + b.low), 0);
+        const yTicks = 4;
+        const tickStep = maxRaw <= 0 ? 1 : Math.ceil(Math.ceil(maxRaw * 1.12) / yTicks);
+        const yMax = tickStep * yTicks;
+
+        let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escHtml(t("chartTrendTitle"))}">`;
+        svg += `<defs>
+          <linearGradient id="trendAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.01" />
+          </linearGradient>
+        </defs>`;
+
+        // Horizontal grid + Y axis labels
+        for (let i = 0; i <= yTicks; i++) {
+          const val = (yMax / yTicks) * i;
+          const y = padT + plotH - (val / yMax) * plotH;
+          svg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="${i === 0 ? "none" : "3 4"}" />`;
+          const labelTxt = Number.isInteger(val) ? String(val) : val.toFixed(1);
+          svg += `<text x="${padL - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#6f82a0" font-size="10" font-family="ui-monospace,Consolas,monospace">${escHtml(labelTxt)}</text>`;
+        }
+
+        const step = plotW / Math.max(1, buckets.length);
+        const barW = Math.min(34, Math.max(10, step * 0.56));
+        const pts = [];
+
+        buckets.forEach((b, idx) => {
+          const cx = padL + step * idx + step / 2;
+          const x = cx - barW / 2;
+          const baseBottom = padT + plotH;
+
+          // Stack order bottom -> top: low, medium, high, critical
+          const segs = [
+            { val: b.low, color: SEV_COLORS.LOW, opacity: "0.78" },
+            { val: b.medium, color: SEV_COLORS.MEDIUM, opacity: "0.90" },
+            { val: b.high, color: SEV_COLORS.HIGH, opacity: "0.92" },
+            { val: b.critical, color: SEV_COLORS.CRITICAL, opacity: "0.94" },
+          ];
+          let curY = baseBottom;
+          for (const seg of segs) {
+            if (seg.val <= 0) continue;
+            const sh = Math.max(2, (seg.val / yMax) * plotH);
+            const sy = curY - sh;
+            svg += `<rect x="${x.toFixed(1)}" y="${sy.toFixed(1)}" width="${barW.toFixed(1)}" height="${sh.toFixed(1)}" rx="2" fill="${seg.color}" opacity="${seg.opacity}" />`;
+            curY = sy;
+          }
+
+          const py = padT + plotH - (b.total / yMax) * plotH;
+          pts.push({ cx, py, b, idx });
+
+          // X axis label (show all 12 nicely spaced)
+          svg += `<text x="${cx.toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="#6f82a0" font-size="10" font-family="ui-monospace,Consolas,monospace">${escHtml(b.label)}</text>`;
+        });
+
+        // Total line + subtle area
+        if (pts.length > 0 && maxRaw > 0) {
+          const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.cx.toFixed(1)},${p.py.toFixed(1)}`).join(" ");
+          const areaPath = `${linePath} L${pts[pts.length - 1].cx.toFixed(1)},${(padT + plotH).toFixed(1)} L${pts[0].cx.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+          svg += `<path d="${areaPath}" fill="url(#trendAreaGrad)" />`;
+          svg += `<path d="${linePath}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />`;
+          for (const p of pts) {
+            if (p.b.total > 0) {
+              svg += `<circle cx="${p.cx.toFixed(1)}" cy="${p.py.toFixed(1)}" r="3.2" fill="#0c1322" stroke="#38bdf8" stroke-width="1.8" />`;
+            }
+          }
+        } else if (maxRaw === 0) {
+          svg += `<text x="${(padL + plotW / 2).toFixed(1)}" y="${(padT + plotH / 2 + 4).toFixed(1)}" text-anchor="middle" fill="#6f82a0" font-size="12" font-family="ui-monospace,Consolas,monospace">${escHtml(t("chartTrendIdle"))}</text>`;
+        }
+
+        // Hover hit-bands
+        pts.forEach((p) => {
+          const hx = padL + step * p.idx;
+          svg += `<rect class="trend-hit" data-idx="${p.idx}" x="${hx.toFixed(1)}" y="${padT}" width="${step.toFixed(1)}" height="${plotH}" fill="transparent" style="cursor:crosshair" />`;
+        });
+
+        svg += `</svg>`;
+        wrap.innerHTML = svg;
+      }
+
+      function renderStageAndSeverity() {
+        const sevCounts = deriveSeverityCounts(state.overview, state.events);
+        const total = sevCounts.CRITICAL + sevCounts.HIGH + sevCounts.MEDIUM + sevCounts.LOW;
+        el("chartStageMeta").textContent = t("eventsCount", { n: fmtNum(total) });
+
+        // SVG Donut
+        const r = 56;
+        const circ = 2 * Math.PI * r;
+        let offset = 0;
+        let arcs = `<circle cx="76" cy="76" r="${r}" fill="none" stroke="rgba(148,163,184,0.12)" stroke-width="15" />`;
+        const sevOrder = ["CRITICAL", "HIGH", "MEDIUM", "LOW"];
+        if (total > 0) {
+          for (const sev of sevOrder) {
+            const count = sevCounts[sev] || 0;
+            if (count <= 0) continue;
+            const len = (count / total) * circ;
+            arcs += `<circle cx="76" cy="76" r="${r}" fill="none" stroke="${SEV_COLORS[sev]}" stroke-width="15" stroke-dasharray="${len.toFixed(2)} ${(circ - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 76 76)" />`;
+            offset += len;
+          }
+        }
+        el("severityDonutWrap").innerHTML = `
+          <svg width="152" height="152" viewBox="0 0 152 152" role="img" aria-label="Severity distribution">
+            ${arcs}
+          </svg>
+          <div class="donut-center">
+            <div class="donut-num">${escHtml(fmtNum(total))}</div>
+            <div class="donut-lbl">${escHtml(t("donutLabel"))}</div>
+          </div>`;
+
+        el("severityBreakdown").innerHTML = sevOrder.map((sev) => {
+          const cnt = sevCounts[sev] || 0;
+          const pct = total > 0 ? Math.round((cnt / total) * 100) : 0;
+          return `<div class="sev-row">
+            <span style="color:${SEV_COLORS[sev]};font-weight:700">${escHtml(sevLabel(sev))}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${SEV_COLORS[sev]}"></div></div>
+            <span style="text-align:right;color:var(--text-secondary)">${escHtml(cnt)} <span style="color:var(--text-muted)">${pct}%</span></span>
+          </div>`;
+        }).join("");
+
+        // Stage Funnel
+        const stageCounts = deriveStageCounts(state.overview, state.events);
+        const maxStage = Math.max(1, ...DEFENSE_STAGES.map((s) => stageCounts[s.key] || 0));
+        el("stageFunnel").innerHTML = DEFENSE_STAGES.map((s) => {
+          const cnt = stageCounts[s.key] || 0;
+          const pct = cnt > 0 ? Math.max(4, Math.round((cnt / maxStage) * 100)) : 0;
+          return `<div class="funnel-row" data-stage-jump="${escHtml(s.key)}" title="${escHtml(s.key)}">
+            <span class="funnel-name">
+              <span class="funnel-dot" style="background:${s.color}"></span>
+              <span>${escHtml(stageLabel(s.key))}</span>
+            </span>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${s.color}"></div></div>
+            <span class="funnel-count">${escHtml(fmtNum(cnt))}</span>
+          </div>`;
+        }).join("");
+      }
+
+      function renderSourcesAndTargets() {
+        const sources = deriveAttackSources(state.overview, state.sessions, state.events);
+        el("sourcesMeta").textContent = t("ipsCount", { n: fmtNum(sources.length) });
+        if (!sources.length) {
+          el("sourcesList").innerHTML = `<div class="empty-state">${escHtml(t("sourcesEmpty"))}</div>`;
+        } else {
+          el("sourcesList").innerHTML = sources.map((src, i) => {
+            const rankCls = i === 0 ? "top1" : i === 1 ? "top2" : i === 2 ? "top3" : "";
+            const barColor = src.level === "CONFIRMED_AGENT" ? SEV_COLORS.CRITICAL : src.level === "SUSPICIOUS" ? SEV_COLORS.MEDIUM : SEV_COLORS.LOW;
+            const scorePct = Math.min(100, Math.round((src.score / 120) * 100));
+            return `<div class="rank-item clickable" data-jump-ip="${escHtml(src.ip)}" title="${escHtml(t("sourcesJumpHint"))}">
+              <div class="rank-top">
+                <div class="rank-left">
+                  <span class="rank-idx ${rankCls}">#${i + 1}</span>
+                  <span class="rank-ip">${escHtml(src.ip)}</span>
+                  ${src.canary ? `<span class="canary-flag">● ${escHtml(t("sourcesCanary"))}</span>` : ""}
+                </div>
+                <div class="rank-right">
+                  <span class="pill tier-${escHtml(src.level)}">${escHtml(tierLabel(src.level))}</span>
+                </div>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${scorePct}%;background:${barColor}"></div></div>
+              <div class="rank-meta">
+                <span>${escHtml(t("sourcesScore", { n: src.score }))}</span>
+                <span>${escHtml(t("sourcesSess", { n: src.sessions }))} · ${escHtml(t("sourcesHits", { n: src.hits }))}</span>
+              </div>
+            </div>`;
+          }).join("");
+        }
+
+        const targets = deriveTopTargets(state.overview, state.events);
+        el("targetsMeta").textContent = t("pathsCount", { n: fmtNum(targets.length) });
+        if (!targets.length) {
+          el("targetsList").innerHTML = `<div class="empty-state">${escHtml(t("targetsEmpty"))}</div>`;
+        } else {
+          const maxHit = Math.max(1, ...targets.map((x) => x.count));
+          el("targetsList").innerHTML = targets.map((tgt) => {
+            const pct = Math.max(6, Math.round((tgt.count / maxHit) * 100));
+            const color = SEV_COLORS[tgt.severity] || "#38bdf8";
+            return `<div class="target-row">
+              <div style="min-width:0">
+                <div class="target-path" title="${escHtml(tgt.path)}">${escHtml(tgt.path)}</div>
+                <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div>
+              </div>
+              <div class="target-hits">${escHtml(fmtNum(tgt.count))}</div>
+            </div>`;
+          }).join("");
+        }
+      }
+
+      function renderFeed() {
+        const sevF = state.filters.feedSeverity;
+        const stageF = state.filters.feedStage;
+        const filtered = state.events.filter((ev) => {
+          if (sevF !== "ALL" && String(ev.severity || "LOW").toUpperCase() !== sevF) return false;
+          if (stageF !== "ALL" && String(ev.stage || "") !== stageF) return false;
+          return true;
+        });
+
+        el("feedResetBtn").style.display = (sevF !== "ALL" || stageF !== "ALL") ? "inline-flex" : "none";
+        el("feedMeta").textContent = t("eventsCount", { n: fmtNum(filtered.length) });
+
+        // Keep filter button active states aligned
+        el("feedSevFilters").querySelectorAll(".chip-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-sev") === sevF);
+        });
+        el("feedStageFilter").value = stageF;
+
+        if (!filtered.length) {
+          el("feedList").innerHTML = `<div class="empty-state">${escHtml(t("feedEmpty"))}</div>`;
+          return;
+        }
+
+        el("feedList").innerHTML = filtered.slice(0, 120).map((ev, idx) => {
+          const sev = String(ev.severity || "LOW").toUpperCase();
+          const stage = String(ev.stage || "UNKNOWN");
+          const evKey = ev.event_id ? String(ev.event_id) : `idx_${idx}`;
+          return `<div class="feed-item" data-ev-key="${escHtml(evKey)}" role="button" tabindex="0">
+            <div class="feed-time">${escHtml(fmtClock(ev.timestamp_iso))}</div>
+            <div class="feed-main">
+              <div class="feed-badges">
+                <span class="pill sev-${escHtml(sev)}">${escHtml(sevLabel(sev))}</span>
+                <span class="pill stage-pill stage-${escHtml(stage)}">${escHtml(stageLabel(stage))}</span>
+                ${ev.mitre_technique ? `<span class="mitre-pill">${escHtml(ev.mitre_technique)}</span>` : ""}
+                ${ev.canary_id ? `<span class="canary-flag">● ${escHtml(shortId(ev.canary_id, 14))}</span>` : ""}
+              </div>
+              <div class="feed-line" title="${escHtml(ev.source_ip)} · ${escHtml(ev.method)} ${escHtml(ev.path_family)}">
+                <span class="ip">${escHtml(ev.source_ip || "-")}</span>
+                <span class="sep">›</span>
+                <span class="method">${escHtml(ev.method || "")}</span>
+                <span>${escHtml(ev.path_family || "/")}</span>
+              </div>
+            </div>
+            <div class="feed-side">
+              <span class="cm-chip">${escHtml(cmLabel(ev.countermeasure))}</span>
+              <span class="mono" style="font-size:10px;color:var(--text-muted)">${escHtml(ev.score ?? 0)} pt</span>
+            </div>
+          </div>`;
+        }).join("");
+      }
+
+      function renderSessionsTable() {
+        const q = state.filters.sessQuery.trim().toLowerCase();
+        const tier = state.filters.sessTier;
+        const levelRank = { CONFIRMED_AGENT: 2, SUSPICIOUS: 1, NORMAL: 0 };
+
+        el("sessTierFilters").querySelectorAll(".chip-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-tier") === tier);
+        });
+        el("sessClearBtn").style.display = (q || tier !== "ALL") ? "inline-flex" : "none";
+
+        const filtered = state.sessions
+          .filter((s) => {
+            if (tier !== "ALL" && String(s.level || "NORMAL").toUpperCase() !== tier) return false;
+            if (!q) return true;
+            const hay = [
+              s.source_ip,
+              s.session_id,
+              ...(Array.isArray(s.triggered_signals) ? s.triggered_signals : []),
+            ].join(" ").toLowerCase();
+            return hay.includes(q);
+          })
+          .sort((a, b) => {
+            const rDiff = (levelRank[b.level] ?? 0) - (levelRank[a.level] ?? 0);
+            if (rDiff !== 0) return rDiff;
+            const sDiff = Number(b.max_score ?? b.last_score ?? 0) - Number(a.max_score ?? a.last_score ?? 0);
+            if (sDiff !== 0) return sDiff;
+            return Number(b.last_seen_ms ?? 0) - Number(a.last_seen_ms ?? 0);
+          });
+
+        el("sessPanelMeta").textContent = t("sessionsCount", { n: fmtNum(filtered.length) });
+        if (!filtered.length) {
+          el("sessionsBody").innerHTML = `<tr><td colspan="7" class="empty-state">${escHtml(t("sessEmpty"))}</td></tr>`;
+          return;
+        }
+
+        el("sessionsBody").innerHTML = filtered.map((s) => {
+          const maxScore = Number(s.max_score ?? 0);
+          const lastScore = Number(s.last_score ?? 0);
+          const lvl = String(s.level || "NORMAL").toUpperCase();
+          const barColor = lvl === "CONFIRMED_AGENT" ? SEV_COLORS.CRITICAL : lvl === "SUSPICIOUS" ? SEV_COLORS.MEDIUM : "#2ea885";
+          const pct = Math.min(100, Math.round((Math.max(maxScore, lastScore) / 120) * 100));
+          const sigs = Array.isArray(s.triggered_signals) ? s.triggered_signals : [];
+          const sigHtml = sigs.length
+            ? sigs.map((sig) => {
+                const cls = sig === "S5_CANARY_REUSED" ? "sig-hot" : (sig === "S5_DECOY_HIT" || sig === "S4_PROBE_PAYLOAD") ? "sig-warn" : "";
+                return `<span class="sig-chip ${cls}" title="${escHtml(sig)}">${escHtml(signalLabel(sig))}</span>`;
+              }).join("")
+            : `<span class="mono" style="color:var(--text-muted)">—</span>`;
+          const lastTitle = s.last_seen_ms ? new Date(Number(s.last_seen_ms)).toISOString() : "";
+          return `<tr class="${lvl === "CONFIRMED_AGENT" ? "row-hot" : ""}">
+            <td class="mono" style="font-weight:700;color:#f1f5f9">${escHtml(s.source_ip || "-")}</td>
+            <td class="mono" title="${escHtml(s.session_id || "")}">${escHtml(shortId(s.session_id, 18))}</td>
+            <td><span class="pill tier-${escHtml(lvl)}">${escHtml(tierLabel(lvl))}</span></td>
+            <td>
+              <div class="score-cell">
+                <div class="score-bar"><div class="bar-fill" style="width:${pct}%;background:${barColor}"></div></div>
+                <span class="score-val">${escHtml(maxScore)} <span class="score-sub">/ ${escHtml(t("scoreLast", { n: lastScore }))}</span></span>
+              </div>
+            </td>
+            <td class="mono">${escHtml(fmtNum(s.request_count ?? 0))}</td>
+            <td style="min-width:210px;max-width:420px;white-space:normal">${sigHtml}</td>
+            <td class="mono" title="${escHtml(lastTitle)}" style="color:var(--text-secondary)">${escHtml(fmtRelativeMs(s.last_seen_ms))}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      function getSocSinksAndHealth() {
+        const ov = state.overview || {};
+        const statsSoc = (state.stats && state.stats.soc) || {};
+        const health = (ov.soc_health && typeof ov.soc_health === "object") ? ov.soc_health : statsSoc;
+        const rawSinks = (ov.soc_sinks && typeof ov.soc_sinks === "object") ? ov.soc_sinks : {};
+        return {
+          health,
+          sinks: {
+            syslog_enabled: Boolean(rawSinks.syslog_enabled ?? health.syslog_enabled),
+            syslog_target: String(rawSinks.syslog_target || ""),
+            syslog_protocol: String(rawSinks.syslog_protocol || "UDP").toUpperCase(),
+            webhook_enabled: Boolean(rawSinks.webhook_enabled ?? health.webhook_enabled),
+            webhook_target: String(rawSinks.webhook_target || ""),
+            webhook_auth_configured: Boolean(rawSinks.webhook_auth_configured),
+            jsonl_enabled: rawSinks.jsonl_enabled !== undefined ? Boolean(rawSinks.jsonl_enabled) : true,
+            jsonl_path: String(rawSinks.jsonl_path || "data/logs/soc_events.jsonl"),
+            dlq_path: String(rawSinks.dlq_path || "data/logs/deadletter.jsonl"),
+          },
+        };
+      }
+
+      function renderSocSinksUI() {
+        const { health, sinks } = getSocSinksAndHealth();
+        const syslogErr = Number(health.syslog_failed ?? 0) > 0;
+        const webhookErr = Number(health.webhook_failed ?? 0) > 0;
+        const jsonlErr = Number(health.dropped_count ?? 0) > 0 || Number(health.deadletter_count ?? 0) > 0;
+        const anyRemoteActive = sinks.syslog_enabled || sinks.webhook_enabled;
+        const anyErr = syslogErr || webhookErr || jsonlErr;
+
+        // Header button status indicator
+        const dot = el("sinksBtnDot");
+        dot.classList.toggle("err", anyErr);
+        dot.classList.toggle("active", !anyErr && anyRemoteActive);
+
+        // Compact channel bar in Tab 3
+        const syslogCls = syslogErr ? "err" : (sinks.syslog_enabled ? "active" : "");
+        const webhookCls = webhookErr ? "err" : (sinks.webhook_enabled ? "active" : "");
+        const jsonlCls = jsonlErr ? "err" : (sinks.jsonl_enabled ? "active" : "");
+        const stateText = (enabled, hasErr) => hasErr ? t("sinkError") : (enabled ? t("sinkActive") : t("sinkStandby"));
+
+        el("socChannelPills").innerHTML = [
+          `<span class="sink-pill ${syslogCls}"><span class="dot"></span>${escHtml(t("sinkSyslog"))} (${escHtml(sinks.syslog_protocol)}) · ${escHtml(stateText(sinks.syslog_enabled, syslogErr))}</span>`,
+          `<span class="sink-pill ${webhookCls}"><span class="dot"></span>${escHtml(t("sinkWebhook"))} · ${escHtml(stateText(sinks.webhook_enabled, webhookErr))}</span>`,
+          `<span class="sink-pill ${jsonlCls}"><span class="dot"></span>${escHtml(t("sinkJsonl"))} · ${escHtml(stateText(sinks.jsonl_enabled, jsonlErr))}</span>`,
+        ].join("");
+
+        // Live cards in SOC Sinks slide-over drawer
+        const cardBadge = (enabled, hasErr) => {
+          if (hasErr) return `<span class="pill sev-CRITICAL">${escHtml(t("sinkError"))}</span>`;
+          if (enabled) return `<span class="pill tier-NORMAL">${escHtml(t("sinkActive"))}</span>`;
+          return `<span class="pill stage-pill">${escHtml(t("sinkStandby"))}</span>`;
+        };
+
+        const syslogCardCls = syslogErr ? "err" : (sinks.syslog_enabled ? "active" : "");
+        const webhookCardCls = webhookErr ? "err" : (sinks.webhook_enabled ? "active" : "");
+        const jsonlCardCls = jsonlErr ? "err" : (sinks.jsonl_enabled ? "active" : "");
+
+        el("sinksStatusList").innerHTML = `
+          <div class="sink-card ${syslogCardCls}">
+            <div class="sink-card-head">
+              <span class="sink-card-title">${escHtml(t("sinkSyslogTitle"))}</span>
+              ${cardBadge(sinks.syslog_enabled, syslogErr)}
+            </div>
+            <div class="sink-card-target">${sinks.syslog_enabled
+              ? `${escHtml(t("sinkTargetPrefix"))}: ${escHtml(sinks.syslog_target || "-")} · ${escHtml(t("sinkProtocolPrefix"))}: ${escHtml(sinks.syslog_protocol)}`
+              : escHtml(t("sinkNotConfiguredSyslog"))}</div>
+            <div class="sink-card-metrics">
+              <span class="sink-metric-chip">${escHtml(t("sinkOk"))}: ${escHtml(fmtNum(health.syslog_ok ?? 0))}</span>
+              <span class="sink-metric-chip">${escHtml(t("sinkFailed"))}: ${escHtml(fmtNum(health.syslog_failed ?? 0))}</span>
+            </div>
+          </div>
+          <div class="sink-card ${webhookCardCls}">
+            <div class="sink-card-head">
+              <span class="sink-card-title">${escHtml(t("sinkWebhookTitle"))}</span>
+              ${cardBadge(sinks.webhook_enabled, webhookErr)}
+            </div>
+            <div class="sink-card-target">${sinks.webhook_enabled
+              ? `${escHtml(t("sinkTargetPrefix"))}: ${escHtml(sinks.webhook_target || "-")} · ${escHtml(sinks.webhook_auth_configured ? t("sinkAuthOn") : t("sinkAuthOff"))}`
+              : escHtml(t("sinkNotConfiguredWebhook"))}</div>
+            <div class="sink-card-metrics">
+              <span class="sink-metric-chip">${escHtml(t("sinkOk"))}: ${escHtml(fmtNum(health.webhook_ok ?? 0))}</span>
+              <span class="sink-metric-chip">${escHtml(t("sinkFailed"))}: ${escHtml(fmtNum(health.webhook_failed ?? 0))}</span>
+            </div>
+          </div>
+          <div class="sink-card ${jsonlCardCls}">
+            <div class="sink-card-head">
+              <span class="sink-card-title">${escHtml(t("sinkJsonlTitle"))}</span>
+              ${cardBadge(sinks.jsonl_enabled, jsonlErr)}
+            </div>
+            <div class="sink-card-target">JSONL: ${escHtml(sinks.jsonl_path)}<br />DLQ: ${escHtml(sinks.dlq_path)}</div>
+            <div class="sink-card-metrics">
+              <span class="sink-metric-chip">${escHtml(t("sinkDelivered"))}: ${escHtml(fmtNum(health.delivered_count ?? 0))}</span>
+              <span class="sink-metric-chip">${escHtml(t("sinkQueue"))}: ${escHtml(fmtNum(health.queue_depth ?? 0))}</span>
+              <span class="sink-metric-chip">${escHtml(t("sinkDropped"))}: ${escHtml(fmtNum(health.dropped_count ?? 0))}</span>
+              <span class="sink-metric-chip">${escHtml(t("sinkDlq"))}: ${escHtml(fmtNum(health.deadletter_count ?? 0))}</span>
+            </div>
+          </div>`;
+      }
+
+      function renderCountermeasuresTab() {
+        const stats = state.stats || {};
+        const dec = stats.deception || {};
+        const proxy = stats.proxy || {};
+        const { health: soc } = getSocSinksAndHealth();
+        const ov = state.overview || {};
+
+        el("achValJs").textContent = fmtNum(dec.js_poisoned_count ?? 0);
+        el("achValTraps").textContent = fmtNum(dec.traps_served ?? 0);
+        el("achValTarpitConn").textContent = fmtNum(dec.tarpits_engaged ?? 0);
+        el("achSubTarpitConn").textContent = t("achSubTarpitConn", {
+          a: fmtNum(proxy.tarpit_active ?? 0),
+          o: fmtNum(proxy.tarpit_rejected_overflow ?? 0),
+        });
+
+        const tarpitSec = Number(proxy.tarpit_total_seconds ?? 0);
+        el("achValStalled").textContent = `${tarpitSec.toFixed(1)}s`;
+
+        const bloatBytes = Number(dec.total_bloat_bytes ?? 0);
+        const estTokens = Number(ov.est_tokens_wasted ?? ov.estimated_tokens_wasted ?? estimateTokens(bloatBytes));
+        el("achValBloat").textContent = fmtBytes(bloatBytes);
+        el("achSubBloat").textContent = t("achSubBloat", { tok: fmtNum(estTokens) });
+
+        const emitted = Number(soc.emitted_count ?? 0);
+        const delivered = Number(soc.delivered_count ?? 0);
+        el("achValSoc").textContent = emitted > 0
+          ? `${Math.min(100, (delivered / emitted) * 100).toFixed(1)}%`
+          : "N/A";
+        el("achSubSoc").textContent = t("achSubSoc", {
+          q: fmtNum(soc.queue_depth ?? 0),
+          d: fmtNum(soc.dropped_count ?? 0),
+          l: fmtNum(soc.deadletter_count ?? 0),
+        });
+
+        const tags = [];
+        tags.push(`<span class="sink-tag ok">${escHtml(t("sinkJsonl"))}: ${escHtml(fmtNum(delivered))}</span>`);
+        if (soc.webhook_enabled) {
+          const whErr = Number(soc.webhook_failed ?? 0) > 0;
+          tags.push(`<span class="sink-tag ${whErr ? "err" : "ok"}">${escHtml(t("sinkWebhook"))}: ${escHtml(soc.webhook_ok ?? 0)}/${escHtml(soc.webhook_failed ?? 0)}</span>`);
+        } else {
+          tags.push(`<span class="sink-tag">${escHtml(t("sinkWebhook"))}: ${escHtml(t("sinkOff"))}</span>`);
+        }
+        if (soc.syslog_enabled) {
+          const syErr = Number(soc.syslog_failed ?? 0) > 0;
+          tags.push(`<span class="sink-tag ${syErr ? "err" : "ok"}">${escHtml(t("sinkSyslog"))}: ${escHtml(soc.syslog_ok ?? 0)}/${escHtml(soc.syslog_failed ?? 0)}</span>`);
+        } else {
+          tags.push(`<span class="sink-tag">${escHtml(t("sinkSyslog"))}: ${escHtml(t("sinkOff"))}</span>`);
+        }
+        el("socSinkTags").innerHTML = tags.join("");
+
+        // Canary ledger table
+        const q = state.filters.canaryQuery.trim().toLowerCase();
+        const reusedOnly = state.filters.canaryReusedOnly;
+        el("canaryReusedOnlyBtn").classList.toggle("active", reusedOnly);
+        el("canaryReusedOnlyBtn").classList.toggle("canary-chip", reusedOnly);
+
+        const list = state.canaries
+          .filter((c) => {
+            if (reusedOnly && Number(c.reuse_count ?? 0) <= 0) return false;
+            if (!q) return true;
+            const hay = [c.canary_id, c.source_ip, c.session_id, c.trap_id, c.last_seen_path].join(" ").toLowerCase();
+            return hay.includes(q);
+          })
+          .sort((a, b) => Number(b.reuse_count ?? 0) - Number(a.reuse_count ?? 0));
+
+        el("canaryPanelMeta").textContent = t("canariesCount", { n: fmtNum(list.length) });
+        if (!list.length) {
+          el("canariesBody").innerHTML = `<tr><td colspan="8" class="empty-state">${escHtml(t("canaryEmpty"))}</td></tr>`;
+          return;
+        }
+
+        el("canariesBody").innerHTML = list.map((c) => {
+          const reuse = Number(c.reuse_count ?? 0);
+          return `<tr class="${reuse > 0 ? "row-canary" : ""}">
+            <td class="mono" style="font-weight:700;color:${reuse > 0 ? "#dcd0ff" : "#a8d0f5"}">${escHtml(c.canary_id || "-")}</td>
+            <td class="mono">${escHtml(c.source_ip || "-")}</td>
+            <td class="mono" title="${escHtml(c.session_id || "")}">${escHtml(shortId(c.session_id, 16))}</td>
+            <td class="mono">${escHtml(c.trap_id || "-")}</td>
+            <td><span class="reuse-badge ${reuse > 0 ? "hit" : ""}">${escHtml(fmtNum(reuse))}</span></td>
+            <td class="mono" style="color:var(--text-secondary)">${escHtml(fmtUtc(c.issued_at_iso))}</td>
+            <td class="mono" style="color:${reuse > 0 ? "#c4b5fd" : "var(--text-muted)"}">${escHtml(fmtUtc(c.last_seen_iso))}</td>
+            <td class="mono">${escHtml(c.last_seen_path || "-")}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      function renderAll() {
+        applyStaticI18n();
+        renderHeader();
+        renderUptimeClock();
+        renderKpisAndTabCounts();
+        renderTrendChart();
+        renderStageAndSeverity();
+        renderSourcesAndTargets();
+        renderFeed();
+        renderSessionsTable();
+        renderSocSinksUI();
+        renderCountermeasuresTab();
+        if (state.selectedEvent) renderDrawerContent(state.selectedEvent);
+      }
+
+      /* ======================== EVENT DRAWER ======================== */
+      function renderDrawerContent(ev) {
+        el("socChannelTitle").textContent = t("socChannelTitle");
+        el("openSinksFromTabLabel").textContent = t("openSinksFromTabLabel");
+        el("sinksDrawerTitle").textContent = t("sinksDrawerTitle");
+        el("sinksDrawerSub").textContent = t("sinksDrawerSub");
+        el("sinksGuideTitle").textContent = t("sinksGuideTitle");
+        el("sinksGuideNote").textContent = t("sinksGuideNote");
+        el("copyEnvBtn").textContent = t("copyEnvBtn");
+        el("sinksCloseBtn").textContent = t("close");
+        el("envSnippetPre").textContent = ENV_SNIPPET;
+
+        el("drawerTitle").textContent = t("drawerTitle");
+        el("drawerSub").textContent = `${stageLabel(ev.stage)} · ${fmtUtc(ev.timestamp_iso)}`;
+        const items = [
+          [t("kvEventId"), ev.event_id || "-"],
+          [t("kvTimestamp"), fmtUtc(ev.timestamp_iso)],
+          [t("kvStage"), `${stageLabel(ev.stage)} (${ev.stage || "-"})`],
+          [t("kvSeverity"), `${sevLabel(ev.severity)} (${ev.severity || "-"})`],
+          [t("kvMitre"), ev.mitre_technique || "-"],
+          [t("kvSourceIp"), ev.source_ip || "-"],
+          [t("kvSessionId"), ev.session_id || "-"],
+          [t("kvThreatLevel"), `${tierLabel(ev.threat_level)} (${ev.threat_level || "-"})`],
+          [t("kvScore"), String(ev.score ?? 0)],
+          [t("kvMethodPath"), `${ev.method || ""} ${ev.path_family || ""}`.trim() || "-"],
+          [t("kvCountermeasure"), cmLabel(ev.countermeasure)],
+          [t("kvCanaryId"), ev.canary_id || "-"],
+        ];
+        el("drawerMetaGrid").innerHTML = items.map(([k, v]) => `
+          <div class="kv-cell">
+            <div class="kv-k">${escHtml(k)}</div>
+            <div class="kv-v">${escHtml(v)}</div>
+          </div>`).join("");
+        el("drawerJsonPre").textContent = JSON.stringify(ev, null, 2);
+      }
+
+      function openDrawer(ev) {
+        closeSinksDrawer();
+        state.selectedEvent = ev;
+        renderDrawerContent(ev);
+        el("eventModal").classList.add("open");
+      }
+
+      function closeDrawer() {
+        state.selectedEvent = null;
+        el("eventModal").classList.remove("open");
+      }
+
+      function openSinksDrawer() {
+        closeDrawer();
+        renderSocSinksUI();
+        el("sinksModal").classList.add("open");
+      }
+
+      function closeSinksDrawer() {
+        el("sinksModal").classList.remove("open");
+      }
+
+      async function copyTextToClipboard(txt) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(txt);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = txt;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          showToast(t("copied"), false);
+        } catch (_) {
+          showToast(t("copyFail"), true);
+        }
+      }
+
+      /* ======================== TABS ======================== */
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        const map = {
+          overview: ["tabBtnOverview", "panelOverview"],
+          attackers: ["tabBtnAttackers", "panelAttackers"],
+          countermeasures: ["tabBtnCountermeasures", "panelCountermeasures"],
+        };
+        for (const key of Object.keys(map)) {
+          const [btnId, panelId] = map[key];
+          const active = key === tabName;
+          el(btnId).classList.toggle("active", active);
+          el(btnId).setAttribute("aria-selected", active ? "true" : "false");
+          el(panelId).classList.toggle("active", active);
+        }
+      }
+
+      /* ======================== API LAYER ======================== */
+      async function fetchJsonSafe(url, signal, optional) {
+        try {
+          const res = await fetch(url, { signal, cache: "no-store" });
+          if (!res.ok) {
+            if (optional) return null;
+            throw new Error(`HTTP ${res.status} (${url})`);
+          }
+          return await res.json();
+        } catch (err) {
+          if (optional) return null;
+          throw err;
+        }
+      }
+
+      async function refreshDashboard(manual) {
+        if (state.isFetching) return;
+        state.isFetching = true;
+        if (manual) el("refreshBtn").classList.add("spinning");
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        try {
+          const [stats, eventsData, sessionsData, canariesData, overviewData] = await Promise.all([
+            fetchJsonSafe("/api/v1/stats", controller.signal, false),
+            fetchJsonSafe("/api/v1/events?limit=150", controller.signal, false),
+            fetchJsonSafe("/api/v1/sessions", controller.signal, false),
+            fetchJsonSafe("/api/v1/canaries", controller.signal, false),
+            fetchJsonSafe("/api/v1/overview", controller.signal, true),
+          ]);
+
+          state.stats = stats || {};
+          state.events = Array.isArray(eventsData && eventsData.events) ? eventsData.events : [];
+          state.sessions = Array.isArray(sessionsData && sessionsData.sessions) ? sessionsData.sessions : [];
+          state.canaries = Array.isArray(canariesData && canariesData.canaries) ? canariesData.canaries : [];
+          state.overview = overviewData && typeof overviewData === "object" ? overviewData : null;
+
+          const srvUp = (state.overview && state.overview.uptime_seconds) ?? state.stats.uptime_seconds;
+          if (typeof srvUp === "number" && Number.isFinite(srvUp)) {
+            state.serverUptimeBase = srvUp;
+            state.serverUptimeFetchedAt = Date.now();
+          }
+
+          state.lastError = null;
+          state.lastSyncTime = new Date().toLocaleTimeString([], { hour12: false });
+          renderAll();
+        } catch (err) {
+          state.lastError = err && err.name === "AbortError" ? "timeout (5s)" : String(err && err.message ? err.message : err);
+          renderHeader();
+        } finally {
+          clearTimeout(timer);
+          state.isFetching = false;
+          el("refreshBtn").classList.remove("spinning");
+        }
+      }
+
+      async function toggleBypass() {
+        const btn = el("bypassBtn");
+        const reason = (el("bypassReason").value || "").trim() || "soc-dashboard-operator";
+        const targetEnabled = !state.bypassed;
+        btn.disabled = true;
+        try {
+          const res = await fetch("/api/v1/bypass", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ enabled: targetEnabled, reason }),
+          });
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          const snap = await res.json();
+          state.stats.bypass = snap;
+          state.bypassed = Boolean(snap && snap.bypassed);
+          state.bypassReason = String((snap && snap.reason) || reason);
+          renderHeader();
+          showToast(state.bypassed ? t("bypassToggleOkOn") : t("bypassToggleOkOff"), false);
+          await refreshDashboard(false);
+        } catch (err) {
+          showToast(`${t("bypassToggleErr")}: ${String(err && err.message ? err.message : err)}`, true);
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      /* ======================== EVENT BINDINGS ======================== */
+      el("langZh").addEventListener("click", () => {
+        if (state.lang === "zh") return;
+        state.lang = "zh";
+        safeSetStorage("miguan_lang", "zh");
+        renderAll();
+      });
+      el("langEn").addEventListener("click", () => {
+        if (state.lang === "en") return;
+        state.lang = "en";
+        safeSetStorage("miguan_lang", "en");
+        renderAll();
+      });
+
+      el("refreshBtn").addEventListener("click", () => refreshDashboard(true));
+      el("bypassBtn").addEventListener("click", toggleBypass);
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+      });
+
+      // Feed filters
+      el("feedSevFilters").addEventListener("click", (e) => {
+        const btn = e.target.closest(".chip-btn");
+        if (!btn) return;
+        state.filters.feedSeverity = btn.getAttribute("data-sev") || "ALL";
+        renderFeed();
+      });
+      el("feedStageFilter").addEventListener("change", (e) => {
+        state.filters.feedStage = e.target.value || "ALL";
+        renderFeed();
+      });
+      el("feedResetBtn").addEventListener("click", () => {
+        state.filters.feedSeverity = "ALL";
+        state.filters.feedStage = "ALL";
+        renderFeed();
+      });
+
+      // Funnel stage quick filter
+      el("stageFunnel").addEventListener("click", (e) => {
+        const row = e.target.closest("[data-stage-jump]");
+        if (!row) return;
+        const st = row.getAttribute("data-stage-jump");
+        state.filters.feedStage = state.filters.feedStage === st ? "ALL" : st;
+        renderFeed();
+      });
+
+      // Click top attack source -> jump to Attackers tab filtered by IP
+      el("sourcesList").addEventListener("click", (e) => {
+        const item = e.target.closest("[data-jump-ip]");
+        if (!item) return;
+        const ip = item.getAttribute("data-jump-ip") || "";
+        state.filters.sessQuery = ip;
+        state.filters.sessTier = "ALL";
+        el("sessSearchInput").value = ip;
+        switchTab("attackers");
+        renderSessionsTable();
+      });
+
+      // Feed item click -> open inspector drawer
+      function findEventByKey(key) {
+        if (!key) return null;
+        if (key.startsWith("idx_")) {
+          const i = Number(key.slice(4));
+          return state.events[i] || null;
+        }
+        return state.events.find((ev) => String(ev.event_id) === key) || null;
+      }
+      el("feedList").addEventListener("click", (e) => {
+        const item = e.target.closest("[data-ev-key]");
+        if (!item) return;
+        const ev = findEventByKey(item.getAttribute("data-ev-key"));
+        if (ev) openDrawer(ev);
+      });
+      el("feedList").addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        const item = e.target.closest("[data-ev-key]");
+        if (!item) return;
+        e.preventDefault();
+        const ev = findEventByKey(item.getAttribute("data-ev-key"));
+        if (ev) openDrawer(ev);
+      });
+
+      // Trend chart hover tooltip
+      const tooltip = el("chartTooltip");
+      el("trendChartWrap").addEventListener("mousemove", (e) => {
+        const hit = e.target.closest(".trend-hit");
+        if (!hit) {
+          tooltip.classList.remove("show");
+          return;
+        }
+        const b = state.trendBuckets[Number(hit.getAttribute("data-idx"))];
+        if (!b) return;
+        tooltip.innerHTML = `
+          <div class="tt-head">${escHtml(t("trendBucketTitle"))} · ${escHtml(b.label)}</div>
+          <div class="tt-row"><span>${escHtml(t("legTotal"))}</span><strong style="color:#38bdf8">${escHtml(b.total)}</strong></div>
+          <div class="tt-row"><span>${escHtml(t("legCrit"))}</span><strong style="color:${SEV_COLORS.CRITICAL}">${escHtml(b.critical)}</strong></div>
+          <div class="tt-row"><span>${escHtml(t("legHigh"))}</span><strong style="color:${SEV_COLORS.HIGH}">${escHtml(b.high)}</strong></div>
+          <div class="tt-row"><span>${escHtml(t("legMed"))}</span><strong style="color:${SEV_COLORS.MEDIUM}">${escHtml(b.medium)}</strong></div>
+          <div class="tt-row"><span>${escHtml(t("legLow"))}</span><strong style="color:${SEV_COLORS.LOW}">${escHtml(b.low)}</strong></div>`;
+        const x = Math.min(window.innerWidth - 190, e.clientX + 14);
+        const y = Math.max(12, e.clientY - 12);
+        tooltip.style.left = x + "px";
+        tooltip.style.top = y + "px";
+        tooltip.classList.add("show");
+      });
+      el("trendChartWrap").addEventListener("mouseleave", () => {
+        tooltip.classList.remove("show");
+      });
+
+      // Attackers tab filters
+      el("sessSearchInput").addEventListener("input", (e) => {
+        state.filters.sessQuery = e.target.value || "";
+        renderSessionsTable();
+      });
+      el("sessTierFilters").addEventListener("click", (e) => {
+        const btn = e.target.closest(".chip-btn");
+        if (!btn) return;
+        state.filters.sessTier = btn.getAttribute("data-tier") || "ALL";
+        renderSessionsTable();
+      });
+      el("sessClearBtn").addEventListener("click", () => {
+        state.filters.sessQuery = "";
+        state.filters.sessTier = "ALL";
+        el("sessSearchInput").value = "";
+        renderSessionsTable();
+      });
+
+      // Canaries tab filters
+      el("canarySearchInput").addEventListener("input", (e) => {
+        state.filters.canaryQuery = e.target.value || "";
+        renderCountermeasuresTab();
+      });
+      el("canaryReusedOnlyBtn").addEventListener("click", () => {
+        state.filters.canaryReusedOnly = !state.filters.canaryReusedOnly;
+        renderCountermeasuresTab();
+      });
+
+      // Drawer controls
+      el("drawerCloseBtn").addEventListener("click", closeDrawer);
+      el("eventModal").addEventListener("click", (e) => {
+        if (e.target === el("eventModal")) closeDrawer();
+      });
+      el("sinksBtn").addEventListener("click", openSinksDrawer);
+      el("openSinksFromTabBtn").addEventListener("click", openSinksDrawer);
+      el("sinksCloseBtn").addEventListener("click", closeSinksDrawer);
+      el("sinksModal").addEventListener("click", (e) => {
+        if (e.target === el("sinksModal")) closeSinksDrawer();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (el("eventModal").classList.contains("open")) closeDrawer();
+          if (el("sinksModal").classList.contains("open")) closeSinksDrawer();
+        }
+      });
+      el("copyJsonBtn").addEventListener("click", () => {
+        copyTextToClipboard(el("drawerJsonPre").textContent || "");
+      });
+      el("copyEnvBtn").addEventListener("click", () => {
+        copyTextToClipboard(ENV_SNIPPET);
+      });
+
+      /* ======================== BOOTSTRAP ======================== */
+      let resizeRaf = null;
+      window.addEventListener("resize", () => {
+        if (state.activeTab !== "overview") return;
+        if (resizeRaf) cancelAnimationFrame(resizeRaf);
+        resizeRaf = requestAnimationFrame(() => {
+          resizeRaf = null;
+          renderTrendChart();
+        });
+      });
+      renderAll();
+      renderUptimeClock();
+      refreshDashboard(false);
+      setInterval(() => refreshDashboard(false), 3000);
+      setInterval(renderUptimeClock, 1000);
+    })();
+  </script>
+</body>
+</html>
